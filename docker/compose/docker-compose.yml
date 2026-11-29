@@ -1,10 +1,13 @@
 services:
   # Database for OpenPanel users, plans, websites and domains
   openpanel_mysql:
-    image: mariadb:10-focal
+    # 10-focal stopped at 10.7 (EOL), pin another tag with MARIADB_VERSION in /root/.env
+    image: mariadb:${MARIADB_VERSION:-11.4}
     container_name: openpanel_mysql
     restart: always
     environment:
+      # upgrades the data dir when MARIADB_VERSION is raised, a newer data dir can't go back to an older version
+      MARIADB_AUTO_UPGRADE: "1"
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: panel
       MYSQL_USER: panel
