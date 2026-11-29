@@ -57,6 +57,9 @@ frontend dockerfrontend
     http-request deny if { path,url_dec -m reg -i ^(/v[\d\.]+)?/containers/(create|prune) }
     http-request deny if { path,url_dec -m reg -i ^(/v[\d\.]+)?/containers/[^/]+/(archive|update|export|attach|rename) }
     http-request deny if { path,url_dec -m reg -i ^(/v[\d\.]+)?/containers/docker-proxy(/|$) }
+    # the same container by ID or any prefix of it, the list comes from docker-entrypoint.sh
+    http-request deny if { path,url_dec -m reg -i ^/containers/ } { path,url_dec,lower,field(3,/) -m str -f /tmp/self-refs.lst }
+    http-request deny if { path,url_dec -m reg -i ^/v[\d\.]+/containers/ } { path,url_dec,lower,field(4,/) -m str -f /tmp/self-refs.lst }
 
     # Allowed endpoints
     http-request allow if { path,url_dec -m reg -i ^(/v[\d\.]+)?/containers/[a-zA-Z0-9_.-]+/((stop)|(restart)|(kill)) } { env(ALLOW_RESTARTS) -m bool }

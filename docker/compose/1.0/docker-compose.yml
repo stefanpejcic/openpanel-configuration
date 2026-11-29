@@ -241,6 +241,8 @@ services:
       - /run/user/${USER_ID}/podman:/run/podman-user:ro
       # deny rules for container create, archive and update, see the file
       - /etc/openpanel/docker/socket-proxy/haproxy.cfg.template:/usr/local/etc/haproxy/haproxy.cfg.template:ro
+      # writes the list of this container's own ID and its prefixes, the rules refuse exec into docker-proxy by those too
+      - /etc/openpanel/docker/socket-proxy/docker-entrypoint.sh:/usr/local/bin/docker-entrypoint.sh:ro
     deploy:
       resources:
         limits:
