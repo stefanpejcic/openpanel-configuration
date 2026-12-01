@@ -496,6 +496,14 @@
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#java"
   },
   {
+    "name": "dotnet",
+    "title": ".NET Applications",
+    "description": "If enabled, containerized .NET (ASP.NET Core) applications can be setup from the Autoinstaller.",
+    "link": "/dotnet",
+    "type": "enterprise",
+    "help_link": "https://openpanel.com/docs/admin/settings/modules/#dotnet"
+  },
+  {
     "name": "autoinstaller",
     "title": "AutoInstaller",
     "description": "If enabled, users can use the Auto-Installer page to manage websites and install applications.",

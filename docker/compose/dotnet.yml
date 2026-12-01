@@ -1,0 +1,23 @@
+  SERVICE:
+    image: mcr.microsoft.com/dotnet/sdk:${SERVICE_NAME_DOTNET_TAG:-8.0}
+    container_name: SERVICE
+    restart: always
+    command: >
+      sh -c "${SERVICE_NAME_DOTNET_REQUIREMENTS:+dotnet publish -c Release -o out &&} ${SERVICE_NAME_DOTNET_CUSTOM_CMD:-dotnet ${SERVICE_NAME_DOTNET_STARTUP_FILE:-App.dll}}"
+    working_dir: ${SERVICE_NAME_DOTNET_WORKDIR:-/var/www/html/}
+    stop_signal: SIGINT
+    environment:
+      - ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+      - DOTNET_CLI_TELEMETRY_OPTOUT=1
+      - DOTNET_NOLOGO=1
+    deploy:
+      resources:
+        limits:
+          cpus: "${SERVICE_NAME_DOTNET_CPU:-0.1}"
+          memory: "${SERVICE_NAME_DOTNET_RAM:-0.1G}"
+          pids: 100
+    volumes:
+      - html_data:/var/www/html/
+    networks:
+      - www
+      - db
