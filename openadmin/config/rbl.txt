@@ -3,13 +3,13 @@
 # One zone per line, lines starting with # are skipped. Add or remove lists as you like,
 # the file is read on every check. Results show in OpenAdmin > Notifications and the daily summary.
 #
-# Spamhaus refuses queries from public resolvers (8.8.8.8, 1.1.1.1...), use a local resolver to get its answers.
+# Each list is asked through its own name servers, so lists that refuse public resolvers (8.8.8.8, 1.1.1.1...) like Spamhaus work too.
+# A list that does not return its test record is reported as not checked.
 zen.spamhaus.org
 bl.spamcop.net
 b.barracudacentral.org
 psbl.surriel.com
 bl.mailspike.net
 dnsbl-1.uceprotect.net
-ix.dnsbl.manitu.net
 dnsbl.dronebl.org
 all.s5h.net
