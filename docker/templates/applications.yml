@@ -48,9 +48,8 @@ applications:
       - N8N_PORT=5678
       - N8N_PROTOCOL=https
       - N8N_EDITOR_BASE_URL=https://{domain}/
-      - WEBHOOK_URL=https://{domain}/
+      - N8N_WEBHOOK_URL=https://{domain}/
       - GENERIC_TIMEZONE=UTC
-      - N8N_RUNNERS_ENABLED=true
 
   - id: gitea
     name: Gitea
