@@ -189,7 +189,7 @@ applications:
     name: Excalidraw
     description: Virtual whiteboard for hand-drawn style diagrams and sketches, drawings are kept in the browser or exported as files.
     category: Productivity
-    logo: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/excalidraw.svg
+    logo: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/excalidraw.svg
     docs: https://github.com/excalidraw/excalidraw
     image: excalidraw/excalidraw:latest
     service: excalidraw
@@ -763,3 +763,44 @@ applications:
       - picoclaw_data:/root/.picoclaw
     env:
       - TZ=UTC
+
+  - id: golub
+    name: Golub
+    description: Fast, lightweight webmail for any IMAP and SMTP server, with threads, PGP, contacts and filters, and nothing stored on the server. Set GOLUB_IMAP_HOST to your mail server's hostname and GOLUB_SECRET_KEY to 32 random bytes in base64 (openssl rand -base64 32), the container won't start without them.
+    category: Email
+    logo: https://cdn.jsdelivr.net/gh/stefanpejcic/Golub/assets/golub-mark.svg
+    docs: https://github.com/stefanpejcic/Golub#configuration
+    image: ghcr.io/stefanpejcic/golub:stable
+    service: golub
+    cpu: "0.5"
+    ram: "256M"
+    pids: 200
+    port: 8080
+    networks: [www]
+    env:
+      - GOLUB_IMAP_HOST=mail.example.com
+      - GOLUB_IMAP_TLS=implicit
+      - GOLUB_SMTP_TLS=implicit
+      - GOLUB_SECRET_KEY=
+      - GOLUB_TRUST_PROXY=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+
+  - id: emailfilter
+    name: EmailFilter
+    description: Email validation API that checks syntax, MX records, disposable domains, domain age and whether the mailbox exists, with a score for each address. Set EMAILFILTER_API_KEY to a long random value, requests need it in the X-API-Key header.
+    category: Email
+    logo: https://cdn.jsdelivr.net/gh/stefanpejcic/EmailFilter/site/static/favicon.svg
+    docs: https://github.com/stefanpejcic/EmailFilter#configuration
+    image: ghcr.io/stefanpejcic/emailfilter:stable
+    service: emailfilter
+    cpu: "0.5"
+    ram: "256M"
+    pids: 200
+    port: 8000
+    networks: [www]
+    volumes:
+      - emailfilter_lists:/app/lists
+      - emailfilter_config:/app/config
+      - emailfilter_data:/app/data
+    env:
+      - EMAILFILTER_API_KEY=change-this-api-key
+      - EMAILFILTER_TRUST_PROXY=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
