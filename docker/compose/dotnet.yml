@@ -1,6 +1,8 @@
   SERVICE:
     image: mcr.microsoft.com/dotnet/sdk:${SERVICE_NAME_DOTNET_TAG:-8.0}
     container_name: SERVICE
+    security_opt:
+      - no-new-privileges:true
     restart: always
     command: >
       sh -c "${SERVICE_NAME_DOTNET_REQUIREMENTS:+dotnet publish -c Release -o out &&} ${SERVICE_NAME_DOTNET_CUSTOM_CMD:-dotnet ${SERVICE_NAME_DOTNET_STARTUP_FILE:-App.dll}}"

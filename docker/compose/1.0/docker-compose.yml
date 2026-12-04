@@ -3,6 +3,8 @@ services:
   openlitespeed:
     image: litespeedtech/openlitespeed:${OPENLITESPEED_VERSION:-latest}
     container_name: openlitespeed
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: openlitespeed
@@ -47,6 +49,8 @@ services:
   litespeed:
     image: litespeedtech/litespeed:${LITESPEED_VERSION:-latest}
     container_name: litespeed
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: litespeed
@@ -88,6 +92,8 @@ services:
   openresty:
     image: openresty/openresty:${OPENRESTY_VERSION:-alpine}
     container_name: openresty
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: openresty
@@ -117,6 +123,8 @@ services:
   nginx:
     image: nginx:${NGINX_VERSION:-latest}
     container_name: nginx
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: nginx
@@ -147,6 +155,8 @@ services:
   apache:
     image: httpd:${APACHE_VERSION:-latest}
     container_name: apache
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: apache
@@ -178,6 +188,8 @@ services:
     # newer images default to user varnish, which cannot write default.vcl or read the 600 template, root here is the account's own rootless user
     user: root
     container_name: varnish
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: varnish
@@ -207,6 +219,8 @@ services:
   tor:
     image: openpanel/torwebsite:${TOR_VERSION:-latest}
     container_name: tor
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: tor
@@ -228,6 +242,8 @@ services:
   docker-proxy:
     image: tecnativa/docker-socket-proxy
     container_name: docker-proxy
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: docker-proxy
@@ -257,6 +273,8 @@ services:
   cron:
     image: mcuadros/ofelia:latest
     container_name: cron
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: cron
@@ -281,6 +299,8 @@ services:
   mysql:
     image: mysql:${MYSQL_VERSION:-latest}
     container_name: mysql
+    security_opt:
+      - no-new-privileges:true
     hostname: mysql
     restart: unless-stopped
     environment:
@@ -316,6 +336,8 @@ services:
   mariadb:
     image: mariadb:${MYSQL_VERSION:-latest}
     container_name: mariadb
+    security_opt:
+      - no-new-privileges:true
     hostname: mariadb
     restart: unless-stopped
     environment:
@@ -351,6 +373,8 @@ services:
   postgres:
     image: postgres:${POSTGRES_VERSION:-latest}
     container_name: postgres
+    security_opt:
+      - no-new-privileges:true
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
     labels:
       - docker-volume-backup.archive-pre=/bin/sh -c '/dump.sh'
@@ -386,6 +410,8 @@ services:
   redis:
     image: redis:${REDIS_VERSION:-8.6.2-alpine}
     container_name: redis
+    security_opt:
+      - no-new-privileges:true
     hostname: redis
     restart: unless-stopped
     user: "${USER_ID:-0}"
@@ -410,6 +436,8 @@ services:
   valkey:
     image: valkey/valkey:${VALKEY_VERSION:-8.0-alpine}
     container_name: valkey
+    security_opt:
+      - no-new-privileges:true
     hostname: valkey
     restart: unless-stopped
     user: "${USER_ID:-0}"
@@ -434,6 +462,8 @@ services:
   elasticsearch:
     image: elasticsearch:${ELASTICSEARCH_VERSION:-9.3.2}
     container_name: elasticsearch
+    security_opt:
+      - no-new-privileges:true
     hostname: elasticsearch
     restart: unless-stopped
     environment:
@@ -470,6 +500,8 @@ services:
   opensearch:
     image: opensearchproject/opensearch:${OPENSEARCH_VERSION:-2.11.0}
     container_name: opensearch
+    security_opt:
+      - no-new-privileges:true
     hostname: opensearch
     restart: unless-stopped
     environment:
@@ -500,6 +532,8 @@ services:
   memcached:
     image: memcached:${MEMCACHED_VERSION:-1.6.41-alpine}
     container_name: memcached
+    security_opt:
+      - no-new-privileges:true
     hostname: memcached
     restart: unless-stopped
     user: "${USER_ID:-0}"
@@ -525,6 +559,8 @@ services:
   php-fpm-5.6:
     image: openpanel/php-fpm:5.6
     container_name: php-fpm-5.6
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-5.6
@@ -553,6 +589,8 @@ services:
   php-fpm-7.0:
     image: openpanel/php-fpm:7.0
     container_name: php-fpm-7.0
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-7.0
@@ -581,6 +619,8 @@ services:
   php-fpm-7.1:
     image: openpanel/php-fpm:7.1
     container_name: php-fpm-7.1
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-7.1
@@ -610,6 +650,8 @@ services:
   php-fpm-7.2:
     image: openpanel/php-fpm:7.2
     container_name: php-fpm-7.2
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-7.2
@@ -640,6 +682,8 @@ services:
   php-fpm-7.3:
     image: openpanel/php-fpm:7.3
     container_name: php-fpm-7.3
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-7.3
@@ -669,6 +713,8 @@ services:
   php-fpm-7.4:
     image: openpanel/php-fpm:7.4
     container_name: php-fpm-7.4
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-7.4
@@ -697,6 +743,8 @@ services:
   php-fpm-8.0:
     image: openpanel/php-fpm:8.0
     container_name: php-fpm-8.0
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.0
@@ -725,6 +773,8 @@ services:
   php-fpm-8.1:
     image: openpanel/php-fpm:8.1
     container_name: php-fpm-8.1
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.1
@@ -755,6 +805,8 @@ services:
   php-fpm-8.2:
     image: openpanel/php-fpm:8.2
     container_name: php-fpm-8.2
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.2
@@ -784,6 +836,8 @@ services:
   php-fpm-8.3:
     image: openpanel/php-fpm:8.3
     container_name: php-fpm-8.3
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.3
@@ -812,6 +866,8 @@ services:
   php-fpm-8.4:
     image: openpanel/php-fpm:8.4
     container_name: php-fpm-8.4
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.4
@@ -842,6 +898,8 @@ services:
   php-fpm-8.5:
     image: openpanel/php-fpm:8.5
     container_name: php-fpm-8.5
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.5
@@ -870,6 +928,8 @@ services:
   php-fpm-8.6:
     image: openpanel/php-fpm:8.6
     container_name: php-fpm-8.6
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: php-fpm-8.6
@@ -896,6 +956,8 @@ services:
   mongodb:
     image: mongo:${MONGODB_VERSION:-latest}
     container_name: mongodb
+    security_opt:
+      - no-new-privileges:true
     hostname: mongodb
     restart: unless-stopped
     environment:
@@ -930,6 +992,8 @@ services:
       - docker-volume-backup.archive-pre=/bin/sh /files-list.sh
       - docker-volume-backup.archive-post=/bin/sh -c 'rm -f /tmp/backup_meta/files.tsv /tmp/backup_meta/mail.tsv /tmp/backup_meta/vhosts.tsv /tmp/backup_meta/dns.tsv'
     container_name: backup
+    security_opt:
+      - no-new-privileges:true
     healthcheck:
       disable: true
     hostname: backup
