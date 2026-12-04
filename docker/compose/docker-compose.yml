@@ -33,6 +33,8 @@ services:
   clamav:
     image: clamav/clamav:${CLAMAV_VERSION}
     container_name: clamav
+    # host network + /home mounted: on 0.0.0.0 account containers could ask clamd about other accounts' files or SHUTDOWN it, scans use the unix socket
+    entrypoint: ["/bin/sh", "-c", "grep -q '^TCPAddr ' /etc/clamav/clamd.conf || echo 'TCPAddr 127.0.0.1' >> /etc/clamav/clamd.conf; exec /init"]
     volumes:
       - /home/:/home/
       - ./clamav-db:/var/lib/clamav
