@@ -1,6 +1,8 @@
   SERVICE:
     image: node:${SERVICE_NAME_NODE_TAG:-18-slim}
     container_name: SERVICE
+    security_opt:
+      - no-new-privileges:true
     restart: always
     command: >
       sh -c "${SERVICE_NAME_NODE_REQUIREMENTS:+npm install &&} ${SERVICE_NAME_NODE_CUSTOM_CMD:-node ${SERVICE_NAME_NODE_STARTUP_FILE:-index.js}}"

@@ -1,6 +1,8 @@
   SERVICE:
     image: python:${SERVICE_NAME_PY_TAG:-3.10-slim}
     container_name: SERVICE
+    security_opt:
+      - no-new-privileges:true
     restart: always
     command: >
       sh -c "${SERVICE_NAME_PY_REQUIREMENTS:+pip install -r requirements.txt &&} ${SERVICE_NAME_PY_CUSTOM_CMD:-python ${SERVICE_NAME_PY_STARTUP_FILE:-app.py}}"

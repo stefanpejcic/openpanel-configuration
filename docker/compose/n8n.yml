@@ -1,6 +1,8 @@
   SERVICE:
     image: n8nio/n8n:${SERVICE_NAME_N8N_TAG:-latest}
     container_name: SERVICE
+    security_opt:
+      - no-new-privileges:true
     restart: always
     stop_signal: SIGINT
     environment:
