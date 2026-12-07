@@ -33,6 +33,8 @@ services:
   clamav:
     image: clamav/clamav:${CLAMAV_VERSION}
     container_name: clamav
+    # https://github.com/stefanpejcic/openpanel-configuration/pull/30
+    entrypoint: ["/bin/sh", "-c", "grep -q '^TCPAddr ' /etc/clamav/clamd.conf || echo 'TCPAddr 127.0.0.1' >> /etc/clamav/clamd.conf; exec /init"]
     volumes:
       - /home/:/home/
       - ./clamav-db:/var/lib/clamav
