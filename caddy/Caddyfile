@@ -64,3 +64,6 @@ import /etc/openpanel/caddy/botcontrol.conf
 
 # import all sites
 import /etc/openpanel/caddy/domains/*
+
+# import mail.<domain> and webmail.<domain> (opencli email-sni)
+import /etc/openpanel/caddy/mail_domains/*.conf
