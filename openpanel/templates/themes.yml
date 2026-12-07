@@ -27,7 +27,7 @@ themes:
     description: Classic hosting panel look, navy sidebar, Tools dashboard with General Information and Statistics, striped tables.
     author: OpenPanel
     author_uri: https://openpanel.com
-    version: 1.0.0
+    version: 1.0.1
     license: OpenPanel EULA
     license_uri: https://github.com/stefanpejcic/OpenPanel/blob/main/LICENSE
     uri: https://github.com/stefanpejcic/saturn-openpanel-theme
