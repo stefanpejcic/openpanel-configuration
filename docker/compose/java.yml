@@ -1,6 +1,8 @@
   SERVICE:
     image: eclipse-temurin:${SERVICE_NAME_JAVA_TAG:-21-jdk-jammy}
     container_name: SERVICE
+    security_opt:
+      - no-new-privileges:true
     restart: always
     command: >
       sh -c "${SERVICE_NAME_JAVA_REQUIREMENTS:+mvn install &&} ${SERVICE_NAME_JAVA_CUSTOM_CMD:-java ${SERVICE_NAME_JAVA_STARTUP_FILE:-Main.java}}"

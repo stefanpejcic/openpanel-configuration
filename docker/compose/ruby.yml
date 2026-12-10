@@ -1,6 +1,8 @@
   SERVICE:
     image: ruby:${SERVICE_NAME_RUBY_TAG:-3.3-slim}
     container_name: SERVICE
+    security_opt:
+      - no-new-privileges:true
     restart: always
     command: >
       sh -c "${SERVICE_NAME_RUBY_REQUIREMENTS:+bundle install &&} ${SERVICE_NAME_RUBY_CUSTOM_CMD:-ruby ${SERVICE_NAME_RUBY_STARTUP_FILE:-app.rb}}"
