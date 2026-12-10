@@ -46,4 +46,5 @@ plugins:
     license: MIT
     license_uri: https://github.com/stefanpejcic/Directory-Privacy/blob/main/LICENSE
     uri: https://github.com/stefanpejcic/Directory-Privacy
+    screenshot: https://raw.githubusercontent.com/stefanpejcic/Directory-Privacy/main/screenshot.png
     download: https://github.com/stefanpejcic/Directory-Privacy/archive/refs/tags/v1.0.0.tar.gz
