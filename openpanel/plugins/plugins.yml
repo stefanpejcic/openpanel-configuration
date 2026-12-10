@@ -1,0 +1,38 @@
+# Plugins for the OpenPanel user panel, listed under OpenAdmin > Settings > Modules > Plugins.
+# OpenAdmin downloads this file again when the Modules page is opened and its copy is over an hour old. Installed plugins live in this folder (/etc/openpanel/openpanel/plugins/<folder>/) and are always shown from disk,
+# so a plugin copied in by hand works even when it's not listed here. Adding <folder> to enabled_modules in openpanel.config turns it on, the plan's feature set decides who gets it.
+#
+# folder       folder it installs into and its module name: lowercase letters, digits, - and _, never the name of a built-in module
+# name         shown on the card, the plugin's readme.txt takes over once installed
+# description  one line
+# author, author_uri, version, license, license_uri, uri   same as the readme.txt headers
+# screenshot   image url shown before install
+# download     https .tar.gz, .tgz or .zip with the plugin files, readme.txt at the root or inside one top folder
+#
+# A plugin folder has readme.txt, templates/<page>.html, optional static/ (static/icon.svg is the menu icon) and optional actions.json.
+# Actions only run inside the user's own containers with podman exec, a plugin never runs anything in the panel or on the server.
+# How to write one: https://github.com/stefanpejcic/bootstrap-openpanel-plugin
+#
+#   Plugin Name: Hello World
+#   Plugin URI: https://...
+#   Author: ...
+#   Author URI: https://...
+#   Version: 1.0.0
+#   License: MIT
+#   License URI: https://...
+#   Description: ...
+#   Menu Label: Hello
+#   Menu Section: Plugins
+#   Pages: index=Overview, about=About
+
+plugins:
+  - folder: bootstrap
+    name: Bootstrap Plugin
+    description: Starter plugin with two pages and an action that lists the files of a website, fork it to build your own.
+    author: OpenPanel
+    author_uri: https://openpanel.com
+    version: 1.0.0
+    license: MIT
+    license_uri: https://github.com/stefanpejcic/bootstrap-openpanel-plugin/blob/main/LICENSE
+    uri: https://github.com/stefanpejcic/bootstrap-openpanel-plugin
+    download: https://github.com/stefanpejcic/bootstrap-openpanel-plugin/archive/refs/heads/main.tar.gz
