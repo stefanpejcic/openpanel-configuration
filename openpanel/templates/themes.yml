@@ -1,5 +1,5 @@
 # Themes for the OpenPanel user panel, listed under OpenAdmin > Settings > OpenPanel > Theme.
-# OpenAdmin caches this file for 24h. Installed themes live in this folder (/etc/openpanel/openpanel/templates/<folder>/) and are always shown from disk,
+# OpenAdmin downloads this file again when the Theme page is opened and its copy is over an hour old. Installed themes live in this folder (/etc/openpanel/openpanel/templates/<folder>/) and are always shown from disk,
 # so a theme copied in by hand works even when it's not listed here. template=<folder> in openpanel.config picks the active one.
 #
 # folder       folder it installs into: lowercase letters, digits, - and _
