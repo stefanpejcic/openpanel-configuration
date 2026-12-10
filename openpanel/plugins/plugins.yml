@@ -29,8 +29,8 @@ plugins:
   - folder: bootstrap
     name: Bootstrap Plugin
     description: Starter plugin with two pages and an action that lists the files of a website, fork it to build your own.
-    author: OpenPanel
-    author_uri: https://openpanel.com
+    author: Stefan Pejcic
+    author_uri: https://pejcic.rs
     version: 1.0.0
     license: MIT
     license_uri: https://github.com/stefanpejcic/bootstrap-openpanel-plugin/blob/main/LICENSE
