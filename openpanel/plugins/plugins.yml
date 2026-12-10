@@ -36,3 +36,14 @@ plugins:
     license_uri: https://github.com/stefanpejcic/bootstrap-openpanel-plugin/blob/main/LICENSE
     uri: https://github.com/stefanpejcic/bootstrap-openpanel-plugin
     download: https://github.com/stefanpejcic/bootstrap-openpanel-plugin/archive/refs/heads/main.tar.gz
+
+  - folder: directory-privacy
+    name: Directory Privacy
+    description: Password protect folders of a website, or the whole website, with a username and password. Works with Apache, LiteSpeed, Nginx and OpenResty.
+    author: Stefan Pejcic
+    author_uri: https://pejcic.rs
+    version: 1.0.0
+    license: MIT
+    license_uri: https://github.com/stefanpejcic/Directory-Privacy/blob/main/LICENSE
+    uri: https://github.com/stefanpejcic/Directory-Privacy
+    download: https://github.com/stefanpejcic/Directory-Privacy/archive/refs/tags/v1.0.0.tar.gz
