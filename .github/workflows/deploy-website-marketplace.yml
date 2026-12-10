@@ -1,0 +1,21 @@
+name: Deploy website after a plugin or theme list change
+
+# the website builds a page for each plugin and theme, so a new entry needs a new build
+on:
+  push:
+    branches: [main]
+    paths:
+      - openpanel/plugins/plugins.yml
+      - openpanel/templates/themes.yml
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the website deploy in OpenPanel
+        run: gh workflow run deploy-website.yml -R stefanpejcic/OpenPanel --ref main
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
