@@ -36,7 +36,8 @@ services:
     # https://github.com/stefanpejcic/openpanel-configuration/pull/30
     entrypoint: ["/bin/sh", "-c", "grep -q '^TCPAddr ' /etc/clamav/clamd.conf || echo 'TCPAddr 127.0.0.1' >> /etc/clamav/clamd.conf; exec /init"]
     volumes:
-      - /home/:/home/
+      # read-only: it only scans, quarantine is done by the panel and opencli
+      - /home/:/home/:ro
       - ./clamav-db:/var/lib/clamav
     restart: unless-stopped
     network_mode: ${CLAMAV_DB_AUTOUPDATE} # needed to update db daily
