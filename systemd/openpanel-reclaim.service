@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenPanel proactive reclaim, compresses accounts' cold memory into zswap
+After=openpanel-zswap.service
+
+[Service]
+Type=oneshot
+# share of an account's anon memory asked back per run
+Environment=STEP_PCT=5
+# skip accounts whose memory pressure avg300 is above this percent
+Environment=MAX_PSI=0.10
+# leave accounts with less anon memory than this alone
+Environment=MIN_ANON_MB=32
+ExecStart=/bin/bash /etc/openpanel/systemd/reclaim.sh
+Nice=19
+CPUWeight=idle
+IOSchedulingClass=idle

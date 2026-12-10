@@ -1,0 +1,11 @@
+[Unit]
+Description=OpenPanel zswap, compressed RAM for accounts' cold memory
+After=local-fs.target swap.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /etc/openpanel/systemd/zswap.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
