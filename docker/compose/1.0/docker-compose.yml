@@ -197,8 +197,9 @@ services:
     environment:
       WEB_SERVER: "${WEB_SERVER:-nginx}"
       VARNISH_SIZE: "${VARNISH_SIZE:-1G}"
-    entrypoint: ["/bin/sh", "-c", "cp /etc/varnish/default.vcl.template /etc/varnish/default.vcl && B=$$(getent ahostsv4 \"$$WEB_SERVER\" | awk 'NR==1{print $$1}') && sed -i \"s|VARNISH_BACKEND_HOST|$${B:-$$WEB_SERVER}|g\" /etc/varnish/default.vcl && exec /usr/local/bin/docker-varnish-entrypoint"]
-    command: [ "-n", "/var/lib/varnish" ]
+    entrypoint: ["/bin/sh", "-c", "cp /etc/varnish/default.vcl.template /etc/varnish/default.vcl && B=$$(getent ahostsv4 \"$$WEB_SERVER\" | awk 'NR==1{print $$1}') && sed -i \"s|VARNISH_BACKEND_HOST|$${B:-$$WEB_SERVER}|g\" /etc/varnish/default.vcl && exec /usr/local/bin/docker-varnish-entrypoint \"$$@\"", "varnish"]
+    # sh -c passes these on as "$$@"; one pool and a low thread floor, the defaults keep 200 idle threads; 16M of shared log is still plenty for the cache hit stats
+    command: [ "-n", "/var/lib/varnish", "-p", "thread_pools=1", "-p", "thread_pool_min=10", "-p", "vsl_space=16M" ]
     volumes:
       - ./default.vcl:/etc/varnish/default.vcl.template
     ports:
@@ -342,6 +343,8 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+      # glibc malloc keeps every per-thread arena after a connection spike, jemalloc gives it back
+      LD_PRELOAD: /usr/lib/x86_64-linux-gnu/libjemalloc.so.2
     ports:
       - "${MYSQL_PORT}"
     volumes:
