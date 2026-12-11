@@ -1,5 +1,5 @@
   SERVICE:
-    image: python:${SERVICE_NAME_PY_TAG:-3.10-slim}
+    image: python:${SERVICE_NAME_PY_TAG:-3.13-slim}
     container_name: SERVICE
     security_opt:
       - no-new-privileges:true

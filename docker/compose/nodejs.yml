@@ -1,5 +1,5 @@
   SERVICE:
-    image: node:${SERVICE_NAME_NODE_TAG:-18-slim}
+    image: node:${SERVICE_NAME_NODE_TAG:-24-slim}
     container_name: SERVICE
     security_opt:
       - no-new-privileges:true

@@ -411,7 +411,7 @@ services:
       retries: 10
        
   redis:
-    image: redis:${REDIS_VERSION:-8.6.2-alpine}
+    image: redis:${REDIS_VERSION:-8.6.9-alpine}
     container_name: redis
     security_opt:
       - no-new-privileges:true
@@ -535,7 +535,7 @@ services:
       - www
   
   memcached:
-    image: memcached:${MEMCACHED_VERSION:-1.6.41-alpine}
+    image: memcached:${MEMCACHED_VERSION:-1.6.46-alpine}
     container_name: memcached
     security_opt:
       - no-new-privileges:true
