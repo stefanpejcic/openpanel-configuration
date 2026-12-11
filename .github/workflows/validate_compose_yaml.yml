@@ -3,7 +3,7 @@ name: Validate Docker Compose Files
 on:
   push:
     paths:
-      - docker/compose/1.0/docker-compose.yml
+      - docker/compose/2.0/docker-compose.yml
       - docker/compose/docker-compose.yml
 
 jobs:
@@ -15,11 +15,11 @@ jobs:
 
       - name: Ensure backup.env exists
         run: |
-          touch docker/compose/1.0/backup.env
+          touch docker/compose/2.0/backup.env
 
       - name: Validate docker-compose for users
         run: |
-          docker compose -f docker/compose/1.0/docker-compose.yml config
+          docker compose -f docker/compose/2.0/docker-compose.yml config
 
   validate_root:
     runs-on: ubuntu-latest

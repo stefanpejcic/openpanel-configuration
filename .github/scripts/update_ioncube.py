@@ -19,7 +19,7 @@ URL = "https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64
 ROOT = Path(__file__).resolve().parents[2]
 IONCUBE_DIR = ROOT / "php" / "ioncube"
 OLS_INI_DIR = IONCUBE_DIR / "openlitespeed"
-COMPOSE = ROOT / "docker" / "compose" / "1.0" / "docker-compose.yml"
+COMPOSE = ROOT / "docker" / "compose" / "2.0" / "docker-compose.yml"
 
 # path of this repo's php/ dir on OpenPanel servers
 HOST_PHP = "/etc/openpanel/php"
