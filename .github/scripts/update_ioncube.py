@@ -33,7 +33,24 @@ OLS_DIR_LINE = f"      - {HOST_IONCUBE}:{HOST_IONCUBE}:ro"
 OLS_INI_LINE = "      - " + HOST_IONCUBE + "/openlitespeed/lsphp{n}.ini:/usr/local/lsws/lsphp{n}/etc/php/{v}/mods-available/00-ioncube.ini:ro"
 
 
+def compose_php_versions():
+    """PHP versions the compose template runs: php-fpm-X.Y services and openlitespeed lsphp builds."""
+    lines = COMPOSE.read_text().split("\n")
+    versions = set()
+    for name, start, end in service_blocks(lines):
+        if m := re.fullmatch(r"php-fpm-(\d+\.\d+)", name):
+            versions.add(m.group(1))
+        elif name == "openlitespeed":
+            for i in range(start, end):
+                if lm := re.search(r"/usr/local/lsws/lsphp\d+/etc/php/(\d+\.\d+)/", lines[i]):
+                    versions.add(lm.group(1))
+    return versions
+
+
 def download():
+    """Copies only what the compose template mounts: the non thread-safe loader per PHP version it runs, plus the license.
+    The tarball also has _ts loaders, loaders for PHP 4.x-5.5, docs and loader-wizard.php, none of which are used."""
+    wanted = {f"ioncube_loader_lin_{v}.so" for v in compose_php_versions()} | {"LICENSE.txt"}
     with tempfile.TemporaryDirectory() as tmp:
         archive = Path(tmp) / "ioncube.tar.gz"
         print(f"[*] Downloading {URL}")
@@ -42,7 +59,7 @@ def download():
             tar.extractall(tmp, filter="data")
         src = Path(tmp) / "ioncube"
         for f in sorted(src.iterdir()):
-            if f.is_file():
+            if f.is_file() and f.name in wanted:
                 shutil.copy2(f, IONCUBE_DIR / f.name)
 
 
