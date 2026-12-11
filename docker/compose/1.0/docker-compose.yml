@@ -374,7 +374,7 @@ services:
       start_period: 10s
 
   postgres:
-    image: postgres:${POSTGRES_VERSION:-17.9-alpine}
+    image: postgres:${POSTGRES_VERSION:-17.12-alpine}
     container_name: postgres
     security_opt:
       - no-new-privileges:true
