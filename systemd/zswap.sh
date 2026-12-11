@@ -5,12 +5,12 @@ Z=/sys/module/zswap/parameters
 [ -w "$Z/enabled" ] || { echo "zswap is not available in this kernel."; exit 0; }
 [ -n "$(swapon --noheadings 2>/dev/null)" ] || { echo "No swap device, zswap needs one for its slots."; exit 0; }
 
-# lz4 is the cheapest on CPU, zstd packs tighter, otherwise keep the kernel default
-for c in lz4 zstd; do
+# tune with: systemctl edit openpanel-zswap
+for c in ${ZSWAP_COMPRESSOR:-lz4 zstd}; do
     modprobe -q "$c" 2>/dev/null
     echo "$c" > "$Z/compressor" 2>/dev/null && break
 done
-echo 20 > "$Z/max_pool_percent"
+echo "${ZSWAP_MAX_POOL_PERCENT:-20}" > "$Z/max_pool_percent"
 echo Y > "$Z/enabled"
 echo "zswap enabled, compressor $(cat "$Z/compressor"), pool up to $(cat "$Z/max_pool_percent")% of RAM"
 exit 0

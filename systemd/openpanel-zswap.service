@@ -4,6 +4,10 @@ After=local-fs.target swap.target
 
 [Service]
 Type=oneshot
+# first compressor that loads wins, lz4 is the cheapest on CPU and zstd packs tighter
+Environment="ZSWAP_COMPRESSOR=lz4 zstd"
+# most of RAM the compressed pool may take
+Environment=ZSWAP_MAX_POOL_PERCENT=20
 ExecStart=/bin/bash /etc/openpanel/systemd/zswap.sh
 RemainAfterExit=yes
 
