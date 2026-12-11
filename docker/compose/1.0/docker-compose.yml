@@ -472,7 +472,8 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
-      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # heap starts small and grows to 512m when needed, periodic GC hands idle heap back to the system
+      ES_JAVA_OPTS: "-Xms64m -Xmx512m -XX:G1PeriodicGCInterval=30000"
     volumes:
       - es_data:/usr/share/elasticsearch/data
       - es_config:/usr/share/elasticsearch/config
@@ -509,7 +510,8 @@ services:
     restart: unless-stopped
     environment:
       discovery.type: single-node
-      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # heap starts small and grows to 512m when needed, periodic GC hands idle heap back to the system
+      OPENSEARCH_JAVA_OPTS: "-Xms64m -Xmx512m -XX:G1PeriodicGCInterval=30000"
       DISABLE_SECURITY_PLUGIN: "true"
       OPENSEARCH_INITIAL_ADMIN_PASSWORD: "${OPENSEARCH_INITIAL_ADMIN_PASSWORD:-iIybFJOgznCYmpOO}"
       DISABLE_INSTALL_DEMO_CONFIG: "true"
