@@ -40,7 +40,11 @@ services:
       - /home/:/home/:ro
       - ./clamav-db:/var/lib/clamav
     restart: unless-stopped
-    network_mode: ${CLAMAV_DB_AUTOUPDATE} # needed to update db daily
+    # fixed IP, a dynamic one could take 172.20.0.2 from bind9 if clamav starts first
+    # the network has internet access, freshclam updates the db daily
+    networks:
+      openpanel_network:
+        ipv4_address: 172.20.0.8
     environment:
       - CLAMD_STARTUP_DELAY=${CLAMD_STARTUP_DELAY}
     deploy:
@@ -228,3 +232,5 @@ networks:
     ipam:
       config:
         - subnet: 172.20.0.0/24
+          # dynamic IPs only from the upper half, .2-.127 are for the fixed ones above
+          ip_range: 172.20.0.128/25
