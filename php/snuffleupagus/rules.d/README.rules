@@ -9,5 +9,6 @@
 #     sp.disable_function.function("phpinfo").drop().alias("phpinfo() is disabled on this server");
 #
 # A rule here also beats the user's own rules, so users can't allow what you drop.
+# Name functions with .function("x"), not .function_r(), a regex on the name checks every PHP function call and slows sites down.
 # Check the file before reloading PHP: opencli php-snuffleupagus --check
 # Syntax: https://snuffleupagus.readthedocs.io/config.html

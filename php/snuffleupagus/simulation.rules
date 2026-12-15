@@ -14,7 +14,14 @@
 sp.log_media("php");
 
 # Shell commands from upload folders: no CMS runs exec() from a file users can upload to
-sp.disable_function.function_r("^(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)$").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+# one rule per function on purpose, function_r() makes Snuffleupagus check every function call and WordPress gets about 2x slower
+sp.disable_function.function("system").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+sp.disable_function.function("exec").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+sp.disable_function.function("shell_exec").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+sp.disable_function.function("passthru").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+sp.disable_function.function("popen").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+sp.disable_function.function("proc_open").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+sp.disable_function.function("pcntl_exec").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
 
 # Shell commands inside eval(), how most obfuscated web shells run.
 # eval_blacklist blocks on its own (no .drop()) and takes no alias, the panel names it from the log line.
