@@ -1,0 +1,40 @@
+# OpenPanel rules for Snuffleupagus (https://snuffleupagus.readthedocs.io), "Log only" mode, GENERATED from enforce.rules, do not edit.
+#
+# Loaded after the user's own rules (~/snuffleupagus/X.Y/user.rules), the first rule that matches wins,
+# so a user's .allow() for a file or function always beats these.
+#
+# Kept conservative on purpose: they only target what web shells do and what legit CMS code doesn't,
+# shell commands from upload folders, shell commands inside eval(), known disable_functions bypasses,
+# file:// in curl and uploads saved as PHP. Each one was tested against normal WordPress-style calls first.
+# Every rule has an alias(), it is what the panel shows next to each hit.
+#
+# simulation.rules ("Log only" mode) is generated from this file by
+# .github/scripts/update_snuffleupagus.py --rules, edit only this one.
+
+sp.log_media("php");
+
+# Shell commands from upload folders: no CMS runs exec() from a file users can upload to
+sp.disable_function.function_r("^(system|exec|shell_exec|passthru|popen|proc_open|pcntl_exec)$").filename_r("/(wp-content/uploads|uploads?|sites/[^/]+/files|images|media)/").simulation().drop().alias("Shell command from a file in an upload folder");
+
+# Shell commands inside eval(), how most obfuscated web shells run.
+# eval_blacklist blocks on its own (no .drop()) and takes no alias, the panel names it from the log line.
+# It is one global list with no per-file exception (eval_whitelist is not one: it blocks every function
+# it doesn't list), so a site that really needs this has to run its PHP version in "Log only" mode.
+sp.eval_blacklist.list("system,exec,shell_exec,passthru,popen,proc_open,pcntl_exec").simulation();
+
+# LD_PRELOAD and iconv (GCONV_PATH) tricks load a .so to escape disable_functions
+sp.disable_function.function("putenv").param("assignment").value_r("^(LD_|GCONV_)").simulation().drop().alias("putenv() of LD_ or GCONV_ variables (disable_functions bypass)");
+
+# open_basedir escape: ini_set('open_basedir', '..') followed by chdir('..')
+sp.disable_function.function("ini_set").param("option").value("open_basedir").simulation().drop().alias("Changing open_basedir at runtime");
+
+# CURLOPT_SSLENGINE (10089) makes curl load a shared library, another disable_functions bypass (php-src issue 22035)
+sp.disable_function.function("curl_setopt").param("option").value("10089").simulation().drop().alias("curl SSL engine option (disable_functions bypass)");
+
+# curl reading server files through file://, how SSRF holes in plugins turn into reading wp-config.php
+# a POST field array with a value that starts with file:// matches too, normal forms don't send that
+sp.disable_function.function("curl_init").param("url").value_r("^(?i)file://").simulation().drop().alias("file:// URL in curl");
+sp.disable_function.function("curl_setopt").param("value").value_r("^(?i)file://").simulation().drop().alias("file:// URL in curl");
+
+# an upload handler saving the file as .php (or .phtml, .phar...) or as .htaccess, my.photo.jpg and x.php.jpg still pass
+sp.disable_function.function("move_uploaded_file").param("to").value_r("(?i)(\\.(php\\d*|phtml|pht|phar|phps)|/\\.ht[^/]*)$").simulation().drop().alias("Upload saved as a PHP or .ht file");

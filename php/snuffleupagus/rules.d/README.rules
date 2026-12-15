@@ -1,0 +1,13 @@
+# Server-wide Snuffleupagus rules from the admin, loaded in "Block" mode only, before the user's and OpenPanel's rules.
+#
+# Don't edit this file, opencli update overwrites it. Add your own file next to it, e.g. rules.d/50-server.rules,
+# opencli update never touches files it doesn't ship. The first rule that matches a call wins, so:
+#
+#   turn off one OpenPanel rule for every user:
+#     sp.disable_function.function("curl_init").allow();
+#   add a rule for every user, the alias is what users see in OpenPanel:
+#     sp.disable_function.function("phpinfo").drop().alias("phpinfo() is disabled on this server");
+#
+# A rule here also beats the user's own rules, so users can't allow what you drop.
+# Check the file before reloading PHP: opencli php-snuffleupagus --check
+# Syntax: https://snuffleupagus.readthedocs.io/config.html

@@ -19,6 +19,7 @@ postgresql_conf
 php
 php_options
 php_ini
+php_snuffleupagus
 phpmyadmin
 pgadmin
 crons
