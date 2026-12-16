@@ -1,0 +1,3 @@
+# generated on each server by the installer, never commit them here
+cert.crt
+cert.key
