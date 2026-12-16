@@ -54,9 +54,9 @@ plugins:
     description: Connect an UptimeRobot account with one click and turn uptime monitoring on or off per domain, with status, uptime and the last 24 hours.
     author: caesarmind
     author_uri: https://github.com/caesarmind
-    version: 1.5.1
+    version: 1.5.2
     license: MIT
     license_uri: https://github.com/caesarmind/uptimerobot-openpanel-plugin/blob/main/LICENSE
     uri: https://github.com/caesarmind/uptimerobot-openpanel-plugin
     screenshot: https://raw.githubusercontent.com/caesarmind/uptimerobot-openpanel-plugin/main/screenshot.jpg
-    download: https://github.com/caesarmind/uptimerobot-openpanel-plugin/archive/refs/tags/v1.5.1.tar.gz
+    download: https://github.com/caesarmind/uptimerobot-openpanel-plugin/archive/refs/tags/v1.5.2.tar.gz
