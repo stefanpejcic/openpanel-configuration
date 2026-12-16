@@ -308,6 +308,8 @@ services:
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
+    # the buffer pool gets half of the container's RAM on every start, only what the data needs is really used, a value in custom.cnf wins since it's read later
+    entrypoint: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=268435456;; esac; printf '[mysqld]\\ninnodb_buffer_pool_size = %sM\\n' $$((M / 2 / 1048576)) > /etc/mysql/conf.d/00-size.cnf; exec $$(command -v docker-entrypoint.sh || echo /docker-entrypoint.sh) \"$${@:-mysqld}\"", "sh"]
     ports:
       - "${MYSQL_PORT}"     
     volumes:
@@ -347,6 +349,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
       # glibc malloc keeps every per-thread arena after a connection spike, jemalloc gives it back
       LD_PRELOAD: /usr/lib/x86_64-linux-gnu/libjemalloc.so.2
+    # the buffer pool gets half of the container's RAM on every start, only what the data needs is really used, a value in custom.cnf wins since it's read later
+    entrypoint: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=268435456;; esac; printf '[mysqld]\\ninnodb_buffer_pool_size = %sM\\n' $$((M / 2 / 1048576)) > /etc/mysql/conf.d/00-size.cnf; exec $$(command -v docker-entrypoint.sh || echo /docker-entrypoint.sh) \"$${@:-mariadbd}\"", "sh"]
     ports:
       - "${MYSQL_PORT}"
     volumes:
@@ -420,7 +424,11 @@ services:
     hostname: redis
     restart: unless-stopped
     user: "${USER_ID:-0}"
-    command: ["redis-server", "--bind", "0.0.0.0", "--port", "6379", "--save", ""]
+    environment:
+      # gives memory of dropped keys back to the system right away, without it a full cache keeps growing past maxmemory
+      JE_MALLOC_CONF: "dirty_decay_ms:1000,muzzy_decay_ms:0"
+    # the cache gets 60% of the container's RAM on every start and drops the least used keys when it's full, the rest is for buffers and fragmentation
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec docker-entrypoint.sh redis-server --bind 0.0.0.0 --port 6379 --save '' --maxmemory $$((M / 10 * 6)) --maxmemory-policy allkeys-lru"]
     volumes:
       - ./sockets/redis:/var/run/redis
     deploy:
@@ -446,7 +454,11 @@ services:
     hostname: valkey
     restart: unless-stopped
     user: "${USER_ID:-0}"
-    command: ["valkey-server", "--bind", "0.0.0.0", "--port", "6379"]
+    environment:
+      # gives memory of dropped keys back to the system right away, without it a full cache keeps growing past maxmemory
+      JE_MALLOC_CONF: "dirty_decay_ms:1000,muzzy_decay_ms:0"
+    # same as redis: 60% of the container's RAM, no snapshots since the data isn't on a volume
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec docker-entrypoint.sh valkey-server --bind 0.0.0.0 --port 6379 --save '' --maxmemory $$((M / 10 * 6)) --maxmemory-policy allkeys-lru"]
     volumes:
       - ./sockets/valkey:/var/run/valkey
     deploy:
@@ -474,8 +486,8 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
-      # heap starts small and grows to 512m when needed, periodic GC hands idle heap back to the system
-      ES_JAVA_OPTS: "-Xms64m -Xmx512m -XX:G1PeriodicGCInterval=30000"
+    # heap starts small and grows to half of the container's RAM when needed, periodic GC hands idle heap back to the system
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=1073741824;; esac; export ES_JAVA_OPTS=\"-Xms64m -Xmx$$((M / 2 / 1048576))m -XX:G1PeriodicGCInterval=30000\"; exec /usr/local/bin/docker-entrypoint.sh eswrapper"]
     volumes:
       - es_data:/usr/share/elasticsearch/data
       - es_config:/usr/share/elasticsearch/config
@@ -512,11 +524,11 @@ services:
     restart: unless-stopped
     environment:
       discovery.type: single-node
-      # heap starts small and grows to 512m when needed, periodic GC hands idle heap back to the system
-      OPENSEARCH_JAVA_OPTS: "-Xms64m -Xmx512m -XX:G1PeriodicGCInterval=30000"
       DISABLE_SECURITY_PLUGIN: "true"
       OPENSEARCH_INITIAL_ADMIN_PASSWORD: "${OPENSEARCH_INITIAL_ADMIN_PASSWORD:-iIybFJOgznCYmpOO}"
       DISABLE_INSTALL_DEMO_CONFIG: "true"
+    # heap starts small and grows to half of the container's RAM when needed, periodic GC hands idle heap back to the system
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=1073741824;; esac; export OPENSEARCH_JAVA_OPTS=\"-Xms64m -Xmx$$((M / 2 / 1048576))m -XX:G1PeriodicGCInterval=30000\"; exec ./opensearch-docker-entrypoint.sh opensearch"]
     volumes:
       - opensearch_data:/usr/share/opensearch/data
       - opensearch_config:/usr/share/opensearch/config
@@ -544,7 +556,8 @@ services:
     hostname: memcached
     restart: unless-stopped
     user: "${USER_ID:-0}"
-    command: ["memcached", "-u", "root", "-l", "0.0.0.0", "-p", "11211"]
+    # 60% of the container's RAM, the default is 64 MB no matter the limit
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec memcached -u root -l 0.0.0.0 -p 11211 -m $$((M / 10 * 6 / 1048576))"]
     volumes:
       - ./sockets/memcached:/var/run/
     deploy:
