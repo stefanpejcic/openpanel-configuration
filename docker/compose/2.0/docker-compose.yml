@@ -196,11 +196,10 @@ services:
     restart: unless-stopped
     environment:
       WEB_SERVER: "${WEB_SERVER:-nginx}"
-      # has to stay around 60% of VARNISH_RAM, a full cache takes about 1.4x its size
-      VARNISH_SIZE: "${VARNISH_SIZE:-0.3G}"
       # without this jemalloc holds on to freed memory and a full cache gets the process OOM killed
       MALLOC_CONF: "narenas:1,dirty_decay_ms:1000,muzzy_decay_ms:0"
-    entrypoint: ["/bin/sh", "-c", "cp /etc/varnish/default.vcl.template /etc/varnish/default.vcl && B=$$(getent ahostsv4 \"$$WEB_SERVER\" | awk 'NR==1{print $$1}') && sed -i \"s|VARNISH_BACKEND_HOST|$${B:-$$WEB_SERVER}|g\" /etc/varnish/default.vcl && exec /usr/local/bin/docker-varnish-entrypoint \"$$@\"", "varnish"]
+    # the cache gets 60% of the container's RAM on every start, a full one takes about 1.4x its size, 300M when there is no limit
+    entrypoint: ["/bin/sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=524288000;; esac; export VARNISH_SIZE=$$((M * 6 / 10 / 1048576))M; cp /etc/varnish/default.vcl.template /etc/varnish/default.vcl && B=$$(getent ahostsv4 \"$$WEB_SERVER\" | awk 'NR==1{print $$1}') && sed -i \"s|VARNISH_BACKEND_HOST|$${B:-$$WEB_SERVER}|g\" /etc/varnish/default.vcl && exec /usr/local/bin/docker-varnish-entrypoint \"$$@\"", "varnish"]
     # sh -c passes these on as "$$@"; one pool and a low thread floor, the defaults keep 200 idle threads; 16M of shared log is still plenty for the cache hit stats
     command: [ "-n", "/var/lib/varnish", "-p", "thread_pools=1", "-p", "thread_pool_min=10", "-p", "vsl_space=16M" ]
     volumes:
