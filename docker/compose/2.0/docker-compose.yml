@@ -309,7 +309,7 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
     # the buffer pool gets half of the container's RAM on every start, only what the data needs is really used, a value in custom.cnf wins since it's read later
-    entrypoint: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=268435456;; esac; printf '[mysqld]\\ninnodb_buffer_pool_size = %sM\\n' $$((M / 2 / 1048576)) > /etc/mysql/conf.d/00-size.cnf; exec $$(command -v docker-entrypoint.sh || echo /docker-entrypoint.sh) \"$${@:-mysqld}\"", "sh"]
+    entrypoint: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=268435456;; esac; printf '[mysqld]\\ninnodb_buffer_pool_size = %sM\\n' $$((M / 2 / 1048576)) | tee /etc/mysql/conf.d/00-size.cnf /etc/my.cnf.d/00-size.cnf >/dev/null; exec $$(command -v docker-entrypoint.sh || echo /docker-entrypoint.sh) \"$${@:-mysqld}\"", "sh"]
     ports:
       - "${MYSQL_PORT}"     
     volumes:
@@ -320,6 +320,8 @@ services:
       - ./sockets/mysqld:/var/run/mysqld
       - ./my.cnf:/root/.my.cnf:ro
       - ./custom.cnf:/etc/mysql/conf.d/custom.cnf
+      # percona only reads this dir, mysql ignores it
+      - ./custom.cnf:/etc/my.cnf.d/custom.cnf
     labels:
       - docker-volume-backup.archive-pre=/bin/sh -c '/dump.sh'
       - docker-volume-backup.archive-post=/bin/sh -c 'rm -rf /tmp/dumps/* /tmp/backup_meta/mysql.json'
