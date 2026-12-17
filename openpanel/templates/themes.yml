@@ -28,7 +28,7 @@ themes:
     description: The default OpenPanel theme, the same templates that are built into the panel. Start here to build your own, copy it and change what you need.
     author: OpenPanel
     author_uri: https://openpanel.com
-    version: 2.0.36
+    version: 2.0.37
     license: OpenPanel EULA
     license_uri: https://github.com/stefanpejcic/OpenPanel/blob/main/LICENSE
     uri: https://github.com/stefanpejcic/bootstrap-openpanel-theme
