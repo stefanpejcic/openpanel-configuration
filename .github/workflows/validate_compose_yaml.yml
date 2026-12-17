@@ -5,6 +5,8 @@ on:
     paths:
       - docker/compose/2.0/docker-compose.yml
       - docker/compose/docker-compose.yml
+      - .github/workflows/validate_compose_yaml.yml
+  workflow_dispatch:
 
 jobs:
   validate_1_0:
