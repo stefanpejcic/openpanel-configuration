@@ -27,6 +27,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # OpenAdmin writes it on servers when the module is turned on; podman-compose doesn't need it before that, docker does
+      - name: Create placeholder gavran.env
+        run: |
+          sudo mkdir -p /etc/openpanel/gavran
+          sudo touch /etc/openpanel/gavran/gavran.env
+
       - name: Validate docker-compose (root)
         run: |
           docker compose -f docker/compose/docker-compose.yml config
