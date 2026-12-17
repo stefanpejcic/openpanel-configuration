@@ -356,7 +356,7 @@
     "title": "Drupal",
     "description": "If enabled, Drupal can be installed using the Autoinstaller and users can use the Site Manager to manage websites.",
     "link": "/drupal/install",
-    "type": "enterprise",
+    "type": "community",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#drupal"
   },
   {
@@ -396,7 +396,7 @@
     "title": "OJS",
     "description": "If enabled, Open Journal Systems can be installed using the Autoinstaller and users can use the Site Manager to manage websites.",
     "link": "/ojs/install",
-    "type": "enterprise",
+    "type": "community",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#ojs"
   },
   {
@@ -428,7 +428,7 @@
     "title": "OpenCart",
     "description": "If enabled, OpenCart can be installed using the Autoinstaller and users can use the Site Manager to manage websites.",
     "link": "/opencart/install",
-    "type": "enterprise",
+    "type": "community",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#opencart"
   },
   {
@@ -436,7 +436,7 @@
     "title": "PrestaShop",
     "description": "If enabled, PrestaShop can be installed using the Autoinstaller and users can use the Site Manager to manage websites.",
     "link": "/prestashop/install",
-    "type": "enterprise",
+    "type": "community",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#prestashop"
   },  
   {
@@ -460,7 +460,7 @@
     "title": "Moodle",
     "description": "If enabled, Moodle can be installed using the Autoinstaller and users can use the Site Manager to manage websites.",
     "link": "/moodle/install",
-    "type": "enterprise",
+    "type": "community",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#moodle"
   },
   {
@@ -468,7 +468,7 @@
     "title": "Joomla",
     "description": "If enabled, Joomla Content Management System (CMS) can be installed using the Autoinstaller and managed via Site Manager.",
     "link": "/joomla/install",
-    "type": "enterprise",
+    "type": "community",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#joomla"
   },
   {
