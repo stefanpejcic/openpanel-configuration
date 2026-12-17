@@ -312,6 +312,14 @@
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#phpmyadmin"
   },
   {
+    "name": "gavran",
+    "title": "Gavran",
+    "description": "If enabled, users can open Gavran inside OpenPanel to manage their MySQL and PostgreSQL databases.",
+    "link": "/mysql/gavran",
+    "type": "community",
+    "help_link": "https://openpanel.com/docs/admin/settings/modules/#gavran"
+  },
+  {
     "name": "crons",
     "title": "Cronjobs",
     "description": "If enabled, users can configure cronjobs.",

@@ -21,6 +21,7 @@ php_options
 php_ini
 php_snuffleupagus
 phpmyadmin
+gavran
 pgadmin
 crons
 backups

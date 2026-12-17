@@ -217,6 +217,33 @@ services:
       MEMORY_LIMIT: ${PHPMYADMIN_MEMORY_LIMIT:-512M}
       UPLOAD_LIMIT: ${PHPMYADMIN_UPLOAD_LIMIT:-256M}
 
+  # GAVRAN, database client for MySQL and PostgreSQL, opened only through the panel so it publishes no port
+  # OpenAdmin starts it when the gavran module is on and removes it when it's off
+  gavran:
+    container_name: gavran
+    restart: always
+    image: ghcr.io/stefanpejcic/gavran:${GAVRAN_VERSION:-stable}
+    # GAVRAN_SECRET_KEY and GAVRAN_EMBED_SECRET, the panel sends the embed secret with every request
+    env_file: /etc/openpanel/gavran/gavran.env
+    volumes:
+      - /home:/home:ro
+    networks:
+      openpanel_network:
+        ipv4_address: 172.20.0.10
+    deploy:
+      resources:
+        limits:
+          cpus: "${GAVRAN_CPU:-1.0}"
+          memory: "${GAVRAN_RAM:-512M}"
+          pids: 500
+    environment:
+      GAVRAN_DB_MODE: socket
+      GAVRAN_DB_SOCKETS: MySQL=/home/*/sockets/mysqld/mysqld.sock,PostgreSQL=/home/*/sockets/postgres/.s.PGSQL.5432
+      # the openpanel container
+      GAVRAN_EMBED_FROM: 172.20.0.5/32
+      GAVRAN_QUERY_TIMEOUT: ${GAVRAN_QUERY_TIMEOUT:-15m}
+      GAVRAN_IMPORT_MAX_SIZE: ${GAVRAN_IMPORT_MAX_SIZE:-1024M}
+
 volumes:
   mysql:
     labels:
