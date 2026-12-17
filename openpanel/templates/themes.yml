@@ -22,6 +22,17 @@
 #   Description: ...
 
 themes:
+  - folder: bootstrap
+    name: Bootstrap
+    description: The default OpenPanel theme, the same templates that are built into the panel. Start here to build your own, copy it and change what you need.
+    author: OpenPanel
+    author_uri: https://openpanel.com
+    version: 2.0.36
+    license: OpenPanel EULA
+    license_uri: https://github.com/stefanpejcic/OpenPanel/blob/main/LICENSE
+    uri: https://github.com/stefanpejcic/bootstrap-openpanel-theme
+    screenshot: https://raw.githubusercontent.com/stefanpejcic/bootstrap-openpanel-theme/main/screenshot.png
+    download: https://github.com/stefanpejcic/bootstrap-openpanel-theme/archive/refs/heads/main.tar.gz
   - folder: saturn
     name: Saturn
     description: Classic hosting panel look, navy sidebar, Tools dashboard with General Information and Statistics, striped tables.
@@ -44,3 +55,14 @@ themes:
     uri: https://github.com/caesarmind/modern-openpanel-theme
     screenshot: https://raw.githubusercontent.com/caesarmind/modern-openpanel-theme/main/screenshot.png
     download: https://github.com/caesarmind/modern-openpanel-theme/archive/refs/tags/v1.3.6.tar.gz
+  - folder: minimal
+    name: Minimal
+    description: Minimal look from the openpanel.com illustrations, icon rail menu, dark by default, neutral grays, thin lines, no shadows, pill buttons and chips, soft accents, Inter.
+    author: OpenPanel
+    author_uri: https://openpanel.com
+    version: 1.0.0
+    license: OpenPanel EULA
+    license_uri: https://github.com/stefanpejcic/OpenPanel/blob/main/LICENSE
+    uri: https://github.com/stefanpejcic/minimal-openpanel-theme
+    screenshot: https://raw.githubusercontent.com/stefanpejcic/minimal-openpanel-theme/main/screenshot.png
+    download: https://github.com/stefanpejcic/minimal-openpanel-theme/archive/refs/heads/main.tar.gz
