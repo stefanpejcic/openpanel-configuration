@@ -66,8 +66,9 @@ plugins:
     description: Convert website images, PDFs, Office documents, audio, video, and data files across 615 formats via the Converter Studio API without touching server databases.
     author: Converter Studio
     author_uri: https://converter.studio
-    version: 1.0.0
+    version: 1.0.1
     license: MIT
     license_uri: https://github.com/tariksucu/openpanel-converter-studio/blob/main/LICENSE
     uri: https://github.com/tariksucu/openpanel-converter-studio
-    download: https://github.com/tariksucu/openpanel-converter-studio/archive/refs/tags/v1.0.0.tar.gz
+    screenshot: https://raw.githubusercontent.com/tariksucu/openpanel-converter-studio/main/screenshot.png
+    download: https://github.com/tariksucu/openpanel-converter-studio/archive/refs/tags/v1.0.1.tar.gz
