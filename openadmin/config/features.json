@@ -152,6 +152,14 @@
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#email-migration"
   },  
   {
+    "name": "email_track",
+    "title": "Track Delivery",
+    "description": "If enabled, users can see all sent and received emails of their account, with the delivery status and the reason when an email was not delivered.",
+    "link": "/emails/track",
+    "type": "enterprise",
+    "help_link": "https://openpanel.com/docs/admin/settings/modules/#email-track"
+  },
+  {
     "name": "email_export",
     "title": "Address Exporter",
     "description": "If enabled, users can export email addresses into a CSV file.",

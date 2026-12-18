@@ -8,6 +8,7 @@ varnish
 docker
 ftp
 emails
+email_track
 mysql
 remote_mysql
 mysql_import
