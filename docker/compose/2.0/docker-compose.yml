@@ -115,8 +115,6 @@ services:
           cpus: "${OPENRESTY_CPU:-0.5}"
           memory: "${OPENRESTY_RAM:-0.5G}"   
           pids: "${OPENRESTY_PIDS:-100}"  
-    depends_on:
-      - "php-fpm-${DEFAULT_PHP_VERSION:-8.2}"
     networks:
       - www
 
@@ -146,8 +144,6 @@ services:
           cpus: "${NGINX_CPU:-0.5}"
           memory: "${NGINX_RAM:-0.5G}"   
           pids: "${NGINX_PIDS:-100}"  
-    depends_on:
-      - "php-fpm-${DEFAULT_PHP_VERSION:-8.2}"
     networks:
       - www
 
@@ -178,8 +174,6 @@ services:
           cpus: "${APACHE_CPU:-0.5}"
           memory: "${APACHE_RAM:-0.5G}"
           pids: "${APACHE_PIDS:-100}"  
-    depends_on:
-      - "php-fpm-${DEFAULT_PHP_VERSION:-8.2}"
     networks:
       - www
 
