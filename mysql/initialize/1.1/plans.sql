@@ -138,6 +138,26 @@ CREATE TABLE `mcp_tokens` (
 ) ENGINE=InnoDB;
 
 
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `user_passkeys`
+--
+
+CREATE TABLE `user_passkeys` (
+  `id` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `user_id` int NOT NULL,
+  `credential_id` varchar(255) NOT NULL UNIQUE,
+  `public_key` text NOT NULL,
+  `sign_count` int NOT NULL DEFAULT '0',
+  `name` varchar(100) NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `last_used_at` timestamp NULL DEFAULT NULL,
+  `backup_eligible` tinyint(1) NULL DEFAULT NULL,
+  KEY `idx_user_id` (`user_id`)
+) ENGINE=InnoDB;
+
+
 --
 -- Indexes for dumped tables
 --
