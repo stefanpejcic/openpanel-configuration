@@ -1,4 +1,9 @@
 #!/bin/bash
+# --register: add the include sections and listener maps for new vhosts, then a graceful restart of the running LSWS (no container restart)
+REGISTER_ONLY=""
+[ "$1" = "--register" ] && REGISTER_ONLY=1
+
+if [ -z "$REGISTER_ONLY" ]; then
 echo "[*] Initializing.."
 
 # Seed admin webadmin config/cert/htpasswd from the image's hidden template
@@ -17,6 +22,7 @@ chmod -R u=rwX,go= /usr/local/lsws/admin/conf
 # https://github.com/litespeedtech/ols-dockerfiles/issues/13
 usermod -aG nogroup root
 usermod -aG root nobody
+fi
 
 HTTPD_CONF="/usr/local/lsws/conf/httpd_config.conf"
 
@@ -110,6 +116,11 @@ update_listener_maps() {
 
 update_listener_maps "HTTP"
 update_listener_maps "HTTPS"
+
+if [ -n "$REGISTER_ONLY" ]; then
+  echo "[*] Graceful restart of LSWS.."
+  exec /usr/local/lsws/bin/lswsctrl restart
+fi
 
 echo "[*] Starting LSWS process.."
 /usr/local/lsws/bin/lswsctrl start
