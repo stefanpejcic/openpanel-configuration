@@ -97,6 +97,7 @@ services:
       - /root/openpanel_restart_needed:/root/openpanel_restart_needed                    # flag used on openadmin
       - /run/user/:/hostfs/run/user/:rslave                                              # contexts
       - /run/openpanel/broker/:/run/openpanel/broker/:ro                                 # opencli broker, instead of the root podman socket
+      - /run/openpanel/fs/:/run/openpanel/fs/:ro                                         # file agents, homes and the panel's write dirs
       - /run/defence360agent/:/run/defence360agent/:ro                                   # imunifyav rpc socket
       - ${REDIS_SOCKET}:/tmp/redis/                                                      # redis cache
       - /var/log/caddy:/var/log/caddy                                                    # waf and domlogs      
@@ -114,17 +115,16 @@ services:
     restart: always
     # the panel runs as the openpanel user from /root/.env, root only while that isn't set
     user: "${OPENPANEL_UID:-0}:${OPENPANEL_GID:-0}"
+    # the redis image's group owns its socket
+    group_add:
+      - "1000"
     environment:
       - HOME=/tmp
-    # it keeps only the file caps it needs on /home, the bounding set means nothing it runs can gain more
+      - OPENPANEL_FSAGENT=/run/openpanel/fs
+    # no caps at all, homes go through each account's file agent and the panel's write dirs through the system one
     # no no-new-privileges here, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
     cap_drop:
       - ALL
-    cap_add:
-      - CHOWN
-      - DAC_OVERRIDE
-      - FOWNER
-      - FSETID
     networks:
       openpanel_network:
         ipv4_address: 172.20.0.5
