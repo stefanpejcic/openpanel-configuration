@@ -1,0 +1,15 @@
+# the openpanel user only passes through to its sockets, the other dirs in here stay root-only
+d /run/openpanel 0711 root root -
+# socket dir of openpanel-broker.service, created at boot and kept so the openpanel container's mount stays valid
+d /run/openpanel/broker 0750 root openpanel -
+# sockets of openpanel-fsagent@<user>.socket, one per account
+d /run/openpanel/fs 0750 root openpanel -
+# the openpanel container mounts these read-only, a missing one would keep it from starting, existing ones are left as they are
+d /etc/openpanel/openpanel/hooks - - - -
+d /etc/openpanel/openpanel/custom_code - - - -
+d /etc/openpanel/systemd - - - -
+d /etc/openpanel/openadmin - - - -
+d /etc/openpanel/modules - - - -
+d /etc/openpanel/docker - - - -
+d /etc/openpanel/backups - - - -
+d /etc/openpanel/skeleton - - - -

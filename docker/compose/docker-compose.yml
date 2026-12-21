@@ -96,14 +96,27 @@ services:
       - /etc/openpanel/openpanel/translations/:/etc/openpanel/openpanel/translations     # locales
       - /root/openpanel_restart_needed:/root/openpanel_restart_needed                    # flag used on openadmin
       - /run/user/:/hostfs/run/user/:rslave                                              # contexts
-      - /run/podman/podman.sock:/run/podman/podman.sock:ro                               # reload caddy on waf changes
+      - /run/openpanel/broker/:/run/openpanel/broker/:ro                                 # opencli broker, instead of the root podman socket
       - /run/defence360agent/:/run/defence360agent/:ro                                   # imunifyav rpc socket
       - ${REDIS_SOCKET}:/tmp/redis/                                                      # redis cache
       - /var/log/caddy:/var/log/caddy                                                    # waf and domlogs      
       - /etc/localtime:/etc/localtime:ro                                                 # server timezone
       - /var/lib/csf/:/var/lib/csf/:ro                                                   # login ratelimit reads csf.tempban
+      # root on the host runs or trusts what is in these, the panel only reads them
+      - /etc/openpanel/openpanel/hooks/:/etc/openpanel/openpanel/hooks/:ro               # opencli hooks
+      - /etc/openpanel/openpanel/custom_code/:/etc/openpanel/openpanel/custom_code/:ro   # startup script, custom css/js
+      - /etc/openpanel/systemd/:/etc/openpanel/systemd/:ro                               # boot scripts
+      - /etc/openpanel/openadmin/:/etc/openpanel/openadmin/:ro                           # openadmin settings and logins
+      - /etc/openpanel/modules/:/etc/openpanel/modules/:ro                               # openadmin plugins
+      - /etc/openpanel/docker/:/etc/openpanel/docker/:ro                                 # compose templates, selinux module
+      - /etc/openpanel/backups/:/etc/openpanel/backups/:ro                               # backup destinations
+      - /etc/openpanel/skeleton/:/etc/openpanel/skeleton/:ro                             # new account files
     restart: always
-    # root in the container keeps only the file caps it needs on /home, the bounding set means nothing it runs can gain more
+    # the panel runs as the openpanel user from /root/.env, root only while that isn't set
+    user: "${OPENPANEL_UID:-0}:${OPENPANEL_GID:-0}"
+    environment:
+      - HOME=/tmp
+    # it keeps only the file caps it needs on /home, the bounding set means nothing it runs can gain more
     # no no-new-privileges here, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
     cap_drop:
       - ALL

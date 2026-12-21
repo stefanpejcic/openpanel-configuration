@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenPanel broker, runs the allowed opencli commands for the OpenPanel container
+After=local-fs.target
+# the panel asks for its domain and port at startup
+Before=podman-compose@root.service
+
+[Service]
+# the dir is never removed, the panel container mounts it and wouldn't see a new one
+ExecStartPre=/bin/mkdir -p /run/openpanel/broker
+ExecStart=/usr/local/opencli/opencli broker
+Restart=always
+RestartSec=1
+# a broker restart must not kill commands that are still running for the panel
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
