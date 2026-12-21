@@ -90,8 +90,6 @@ services:
       - /var/mail/:/var/mail/                                                            # mailboxes and sieve filters
       - /etc/bind:/etc/bind                                                              # dns
       - /home:/home                                                                      # files      
-      - /usr/bin/docker:/usr/bin/docker:ro                                               # docker   
-      - /root/.docker/:/root/.docker/:ro                                                 # docker contexts
       - /etc/openpanel/:/etc/openpanel/                                                  # settings      
       - /etc/openpanel/modules/:/modules/plugins/:ro                                     # plugins
       - /etc/openpanel/mysql/container_my.cnf:/etc/my.cnf:ro                             # mysql logins
@@ -103,11 +101,17 @@ services:
       - ${REDIS_SOCKET}:/tmp/redis/                                                      # redis cache
       - /var/log/caddy:/var/log/caddy                                                    # waf and domlogs      
       - /etc/localtime:/etc/localtime:ro                                                 # server timezone
-      # CSF
-      - /lib/modules:/lib/modules:ro      #TODO: test csf blocks
-      - /proc:/host/proc:ro               #TODO: test csf blocks
-      - /var/lib/csf/:/var/lib/csf/       #TODO: remove ratelimiting and this
+      - /var/lib/csf/:/var/lib/csf/:ro                                                   # login ratelimit reads csf.tempban
     restart: always
+    # root in the container keeps only the file caps it needs on /home, the bounding set means nothing it runs can gain more
+    # no no-new-privileges here, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - FSETID
     networks:
       openpanel_network:
         ipv4_address: 172.20.0.5
