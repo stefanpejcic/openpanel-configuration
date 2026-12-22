@@ -12,3 +12,8 @@ ExecStart=/bin/sh -c 'XDG_RUNTIME_DIR=/run/user/$(id -u) exec /usr/bin/podman un
 # it quits by itself after 10 idle minutes, the socket starts it again
 Restart=on-failure
 RestartSec=2
+# no Protect*, Private* or NoNewPrivileges: podman unshare needs newuidmap and the account's own mounts
+SystemCallFilter=~@reboot @swap @module @raw-io @obsolete
+SystemCallErrorNumber=EPERM
+SystemCallArchitectures=native
+LockPersonality=yes
