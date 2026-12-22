@@ -118,8 +118,14 @@ services:
     # the redis image's group owns its socket
     group_add:
       - "1000"
+    # the panel writes the state of a version switch in here
+    tmpfs:
+      - /run:mode=1777,size=16m
     environment:
       - HOME=/tmp
+      # opencli broker, and the grants it signs for logins
+      - OPENCLI_BROKER=/run/openpanel/broker/broker.sock
+      - OPENPANEL_GRANTS=1
       - OPENPANEL_FSAGENT=/run/openpanel/fs
     # no caps at all, homes go through each account's file agent and the panel's write dirs through the system one
     # no no-new-privileges here, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
