@@ -1020,7 +1020,8 @@ services:
       docker-proxy:
         condition: service_started
     env_file:
-      - ./backup.env
+      # podman-compose in the OpenPanel container reads a copy, it can't open root's 600 file
+      - ${BACKUP_ENV_FILE:-./backup.env}
     volumes:
       - html_data:/var/www/html/:ro
       - html_data:/backup/html:ro

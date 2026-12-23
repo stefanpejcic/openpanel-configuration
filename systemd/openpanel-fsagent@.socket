@@ -1,0 +1,13 @@
+[Unit]
+Description=OpenPanel file agent socket of %i
+
+[Socket]
+# only the OpenPanel container (group openpanel) can connect, other accounts can't reach this account's agent
+ListenStream=/run/openpanel/fs/%i.sock
+SocketUser=root
+SocketGroup=openpanel
+SocketMode=0660
+Accept=no
+
+[Install]
+WantedBy=sockets.target

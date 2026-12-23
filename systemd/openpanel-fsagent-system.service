@@ -1,0 +1,38 @@
+[Unit]
+Description=OpenPanel system file agent, the OpenPanel container writes its dirs outside homes through it
+Requires=openpanel-fsagent-system.socket
+After=openpanel-fsagent-system.socket
+
+[Service]
+Environment=OPENCLI_RAW=1
+# Landlock lets the agent read only what is there when it starts
+ExecStartPre=+/bin/mkdir -p -m 755 /etc/openpanel/openpanel/grant.revoked
+ExecStart=/usr/local/opencli/opencli fs-agent --system
+# root, but it can only write the dirs it serves and runs nothing, in /home it opens only the files in SystemHomeFiles
+ProtectSystem=strict
+ReadWritePaths=-/etc/openpanel/caddy -/etc/openpanel/openpanel/core -/etc/openpanel/openpanel/websites -/etc/openpanel/ftp/users -/etc/bind/zones -/var/mail -/var/log/caddy -/usr/local/mail/openmail/docker-data/dms/config -/home
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER
+# opencli also puts it under Landlock, it then can't even read anything else
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# the mariadb client looks up who owns a domain
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @sandbox
+SystemCallErrorNumber=EPERM
+# it quits by itself after 10 idle minutes, the socket starts it again
+Restart=on-failure
+RestartSec=2

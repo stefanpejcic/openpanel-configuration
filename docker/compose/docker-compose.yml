@@ -90,24 +90,47 @@ services:
       - /var/mail/:/var/mail/                                                            # mailboxes and sieve filters
       - /etc/bind:/etc/bind                                                              # dns
       - /home:/home                                                                      # files      
-      - /usr/bin/docker:/usr/bin/docker:ro                                               # docker   
-      - /root/.docker/:/root/.docker/:ro                                                 # docker contexts
       - /etc/openpanel/:/etc/openpanel/                                                  # settings      
       - /etc/openpanel/modules/:/modules/plugins/:ro                                     # plugins
       - /etc/openpanel/mysql/container_my.cnf:/etc/my.cnf:ro                             # mysql logins
       - /etc/openpanel/openpanel/translations/:/etc/openpanel/openpanel/translations     # locales
       - /root/openpanel_restart_needed:/root/openpanel_restart_needed                    # flag used on openadmin
       - /run/user/:/hostfs/run/user/:rslave                                              # contexts
-      - /run/podman/podman.sock:/run/podman/podman.sock:ro                               # reload caddy on waf changes
+      - /run/openpanel/broker/:/run/openpanel/broker/:ro                                 # opencli broker, instead of the root podman socket
+      - /run/openpanel/fs/:/run/openpanel/fs/:ro                                         # file agents, homes and the panel's write dirs
       - /run/defence360agent/:/run/defence360agent/:ro                                   # imunifyav rpc socket
       - ${REDIS_SOCKET}:/tmp/redis/                                                      # redis cache
       - /var/log/caddy:/var/log/caddy                                                    # waf and domlogs      
       - /etc/localtime:/etc/localtime:ro                                                 # server timezone
-      # CSF
-      - /lib/modules:/lib/modules:ro      #TODO: test csf blocks
-      - /proc:/host/proc:ro               #TODO: test csf blocks
-      - /var/lib/csf/:/var/lib/csf/       #TODO: remove ratelimiting and this
+      - /var/lib/csf/:/var/lib/csf/:ro                                                   # login ratelimit reads csf.tempban
+      # root on the host runs or trusts what is in these, the panel only reads them
+      - /etc/openpanel/openpanel/hooks/:/etc/openpanel/openpanel/hooks/:ro               # opencli hooks
+      - /etc/openpanel/openpanel/custom_code/:/etc/openpanel/openpanel/custom_code/:ro   # startup script, custom css/js
+      - /etc/openpanel/systemd/:/etc/openpanel/systemd/:ro                               # boot scripts
+      - /etc/openpanel/openadmin/:/etc/openpanel/openadmin/:ro                           # openadmin settings and logins
+      - /etc/openpanel/modules/:/etc/openpanel/modules/:ro                               # openadmin plugins
+      - /etc/openpanel/docker/:/etc/openpanel/docker/:ro                                 # compose templates, selinux module
+      - /etc/openpanel/backups/:/etc/openpanel/backups/:ro                               # backup destinations
+      - /etc/openpanel/skeleton/:/etc/openpanel/skeleton/:ro                             # new account files
     restart: always
+    # the panel runs as the openpanel user from /root/.env, root only while that isn't set
+    user: "${OPENPANEL_UID:-0}:${OPENPANEL_GID:-0}"
+    # the redis image's group owns its socket
+    group_add:
+      - "1000"
+    # the panel writes the state of a version switch in here
+    tmpfs:
+      - /run:mode=1777,size=16m
+    environment:
+      - HOME=/tmp
+      # opencli broker, and the grants it signs for logins
+      - OPENCLI_BROKER=/run/openpanel/broker/broker.sock
+      - OPENPANEL_GRANTS=1
+      - OPENPANEL_FSAGENT=/run/openpanel/fs
+    # no caps at all, homes go through each account's file agent and the panel's write dirs through the system one
+    # no no-new-privileges here, on Ubuntu it stacks the crun apparmor profile and blocks signals between the panel's own processes
+    cap_drop:
+      - ALL
     networks:
       openpanel_network:
         ipv4_address: 172.20.0.5

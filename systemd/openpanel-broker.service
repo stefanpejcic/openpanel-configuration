@@ -1,0 +1,24 @@
+[Unit]
+Description=OpenPanel broker, runs the allowed opencli commands for the OpenPanel container
+After=local-fs.target
+# the panel asks for its domain and port at startup
+Before=podman-compose@root.service
+
+[Service]
+# the dir is never removed, the panel container mounts it and wouldn't see a new one
+ExecStartPre=/bin/mkdir -p /run/openpanel/broker
+ExecStart=/usr/local/opencli/opencli broker
+Restart=always
+RestartSec=1
+# a broker restart must not kill commands that are still running for the panel
+KillMode=process
+# nothing it runs reboots, loads kernel modules or touches hardware. No Protect*, Private* or NoNewPrivileges here: they give it
+# its own mounts and keep newuidmap from working, podman started by it would then break
+SystemCallFilter=~@reboot @swap @module @raw-io @obsolete
+SystemCallErrorNumber=EPERM
+SystemCallArchitectures=native
+LockPersonality=yes
+CapabilityBoundingSet=~CAP_SYS_BOOT CAP_SYS_MODULE CAP_SYS_RAWIO CAP_SYS_PACCT CAP_WAKE_ALARM
+
+[Install]
+WantedBy=multi-user.target
