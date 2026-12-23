@@ -9,6 +9,7 @@ max_execution_time
 max_input_time
 max_input_vars
 memory_limit
+opcache.memory_consumption
 open_basedir
 output_buffering
 post_max_size
