@@ -1,0 +1,3 @@
+# with "always" the kernel gives databases 2 MB at a time however little they need, MariaDB took twice the RAM in every account
+# "madvise" leaves that to programs that ask for it, set it back to always here if one large database matters more than RAM
+w /sys/kernel/mm/transparent_hugepage/enabled - - - - madvise
