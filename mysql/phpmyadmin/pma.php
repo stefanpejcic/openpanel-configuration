@@ -12,14 +12,15 @@ function pmaLinkInvalid(): void
     exit;
 }
 
-// one "<token> <unix time it expires>" per line, a bare token is from a panel older than 2.0.41
+// one "<sha256 of the token> <unix time it expires>" per line, a bare token is from a panel older than 2.0.41
 function pmaTokenValid(string $file, string $provided): bool
 {
     $lines = @file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
     foreach ($lines as $line) {
         $parts = explode(' ', trim($line));
         $expires = isset($parts[1]) ? (int) $parts[1] : (int) @filemtime($file) + 120;
-        if (strlen($parts[0]) >= 32 && hash_equals($parts[0], $provided) && $expires >= time()) {
+        $given = isset($parts[1]) ? hash('sha256', $provided) : $provided;
+        if (strlen($parts[0]) >= 32 && hash_equals($parts[0], $given) && $expires >= time()) {
             return true;
         }
     }
