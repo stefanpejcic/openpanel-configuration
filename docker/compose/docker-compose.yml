@@ -144,6 +144,9 @@ services:
   caddy:
     image: ${CADDY_IMAGE}
     container_name: caddy
+    environment:
+      # admin API on a socket only root can open, on the default 127.0.0.1:2019 every local user could change the configuration
+      - CADDY_ADMIN=unix//run/caddy-admin.sock
     cap_add:
       - NET_ADMIN
     working_dir: /etc/caddy/
