@@ -1,37 +1,77 @@
 <?php
 
+// used and expired links end here, and so does phpMyAdmin when its session is over; index.php would send the browser right back in a loop
+function pmaLinkInvalid(): void
+{
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store');
+    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>phpMyAdmin</title></head>'
+        . '<body style="font-family:sans-serif;max-width:32rem;margin:15vh auto;padding:0 1rem;line-height:1.5"><h1 style="font-size:1.25rem">This phpMyAdmin link has expired</h1>'
+        . '<p>A login link works once and only for a short time. Open phpMyAdmin again from OpenPanel.</p></body></html>';
+    exit;
+}
+
+// one "<token> <unix time it expires>" per line, a bare token is from a panel older than 2.0.41
+function pmaTokenValid(string $file, string $provided): bool
+{
+    $lines = @file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [];
+    foreach ($lines as $line) {
+        $parts = explode(' ', trim($line));
+        $expires = isset($parts[1]) ? (int) $parts[1] : (int) @filemtime($file) + 120;
+        if (strlen($parts[0]) >= 32 && hash_equals($parts[0], $provided) && $expires >= time()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// /home is read-only here, so used tokens are remembered as files in the container; mode x fails when another request was first
+function pmaTokenFirstUse(string $token): bool
+{
+    $dir = sys_get_temp_dir() . '/pma_used';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0700);
+    }
+    foreach (glob($dir . '/*') ?: [] as $old) {
+        if ((int) @filemtime($old) < time() - 3600) {
+            @unlink($old);
+        }
+    }
+    $f = @fopen($dir . '/' . hash('sha256', $token), 'x');
+    if ($f === false) {
+        return false;
+    }
+    fclose($f);
+    return true;
+}
+
 require_once '/etc/phpmyadmin/config.secret.inc.php';
 setcookie('pma_manual_user', '', time() - 3600, '/', '', false, true);
 
 $providedToken = $_GET['token'] ?? '';
 $username      = $_GET['user']  ?? '';
 
-if (empty($username) || empty($providedToken)) {
-    header("Location: ./index.php");
-    exit;
+if (!is_string($username) || !is_string($providedToken) || $username === '' || $providedToken === '') {
+    pmaLinkInvalid();
 }
 
 if (!preg_match('/^[a-zA-Z0-9_-]+$/', $username)) {
-    header("Location: ./index.php?invalid");
-    exit;
+    pmaLinkInvalid();
 }
 
 $tokenFile = '/home/' . $username . '/pma.token';
 if (!file_exists($tokenFile)) {
-    header("Location: ./index.php?invalid");
-    exit;
+    pmaLinkInvalid();
 }
 
-$fileToken = trim(file_get_contents($tokenFile));
-if (strlen($fileToken) < 32 || !hash_equals($fileToken, $providedToken)) {
-    header("Location: ./index.php?invalid");
-    exit;
+if (!pmaTokenValid($tokenFile, $providedToken)) {
+    pmaLinkInvalid();
 }
 
 $socketPath = '/home/' . $username . '/sockets/mysqld/mysqld.sock';
 if (!file_exists($socketPath)) {
-    header("Location: ./index.php?invalid");
-    exit;
+    pmaLinkInvalid();
 }
 
 // .env is compose syntax, not INI - parse_ini_file fails on '#' comments containing ( ) ! etc., so read just the one key line by line
@@ -43,8 +83,12 @@ foreach (@file($envFile, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
     }
 }
 if (empty($mysqlPassword)) {
-    header("Location: ./index.php?invalid");
-    exit;
+    pmaLinkInvalid();
+}
+
+// last, so a link isn't used up while MySQL is still starting
+if (!pmaTokenFirstUse($providedToken)) {
+    pmaLinkInvalid();
 }
 
 $serverIndex = 1;
