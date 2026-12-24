@@ -157,7 +157,8 @@ services:
       - /etc/openpanel/caddy/coraza_rules.conf:/etc/openpanel/caddy/coraza_rules.conf:ro
       - /var/log/caddy/:/var/log/caddy/
       - /etc/localtime:/etc/localtime:ro
-    restart: unless-stopped
+    # podman starts only "always" containers by itself after a reboot
+    restart: always
     mem_limit: ${CADDY_RAM}
     cpus: ${CADDY_CPUS}
     oom_kill_disable: true
