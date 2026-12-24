@@ -1,0 +1,38 @@
+name: Check failure rules
+
+on:
+  push:
+    paths:
+      - openpanel/conf/failure_rules.yml
+      - .github/workflows/check_failure_rules.yml
+  pull_request:
+    paths:
+      - openpanel/conf/failure_rules.yml
+      - .github/workflows/check_failure_rules.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # the panel's own code reads the rules here, so the check can't differ from what servers do
+      - uses: actions/checkout@v4
+        with:
+          repository: stefanpejcic/OpenPanel
+          path: panel
+          sparse-checkout: openpanel
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: panel/openpanel/go.mod
+          cache-dependency-path: panel/openpanel/go.sum
+
+      - name: Check the rules
+        working-directory: panel/openpanel
+        run: go run ./cmd/check-failure-rules "$GITHUB_WORKSPACE/openpanel/conf/failure_rules.yml"
