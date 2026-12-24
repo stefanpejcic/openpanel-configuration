@@ -634,7 +634,7 @@
   {
     "name": "ai_assistant",
     "title": "AI Assistant",
-    "description": "If enabled, users get an AI chat assistant that answers questions using the OpenPanel documentation and, if allowed, looks things up or makes changes in their account.",
+    "description": "If enabled, users can ask an AI assistant about OpenPanel and their account.",
     "link": "",
     "type": "enterprise",
     "help_link": "https://openpanel.com/docs/panel/dashboard/dashboard/#ai-assistant"
