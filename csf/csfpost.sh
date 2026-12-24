@@ -1,6 +1,7 @@
 #!/bin/bash
-# CSF flushes iptables on reload; netavark's container rules get wiped.
-podman network reload --all
+# CSF flushes iptables on reload, netavark's container rules get wiped when it keeps them there. With nftables they are in its own
+# table that csf doesn't touch, and podman network reload can leave containers without a network (podman 6.1: "IPAM error: requested ip address is already allocated")
+nft list table inet netavark >/dev/null 2>&1 || podman network reload --all
 # podman+ also matches bridges created after this runs (at boot CSF starts before the containers);
 # -C first so repeated reloads don't stack duplicate rules
 for rule in "INPUT -i podman+" "OUTPUT -o podman+" "FORWARD -i podman+" "FORWARD -o podman+"; do
