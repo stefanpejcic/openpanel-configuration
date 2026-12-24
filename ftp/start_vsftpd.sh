@@ -212,7 +212,9 @@ valid_ipv4() {
 # retrying for ~60s since right after boot the network may not be up yet
 if [ -z "$PASV_ADDRESS" ]; then
     for i in 1 2 3 4 5 6 7 8 9 10; do
-        PASV_ADDRESS=$(wget -qO- -T 3 https://ip.openpanel.com 2>/dev/null | tr -d '[:space:]')
+        PASV_ADDRESS=$(wget -qO- -T 1 https://ip.openpanel.com 2>/dev/null | tr -d '[:space:]')
+        valid_ipv4 "$PASV_ADDRESS" && break
+        PASV_ADDRESS=$(wget -qO- -T 3 https://ifconfig.me/ip 2>/dev/null | tr -d '[:space:]')
         valid_ipv4 "$PASV_ADDRESS" && break
         echo "[!] Public IPv4 lookup failed (attempt $i/10), retrying..."
         sleep 3
