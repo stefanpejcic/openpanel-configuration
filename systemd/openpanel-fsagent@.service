@@ -8,11 +8,14 @@ After=openpanel-fsagent@%i.socket
 User=%i
 WorkingDirectory=/home/%i
 Environment=OPENCLI_RAW=1
-ExecStart=/bin/sh -c 'XDG_RUNTIME_DIR=/run/user/$(id -u) exec /usr/bin/podman unshare /usr/local/opencli/opencli fs-agent "$1"' sh %i
+# only for moving itself under user-<uid>.slice so the account's limits count, it drops this before it reads anything of the account
+AmbientCapabilities=CAP_DAC_OVERRIDE
+# opencli-fsagent joins podman's namespace of the account, without a working one it's opencli under podman unshare
+ExecStart=/bin/sh -c 'export XDG_RUNTIME_DIR=/run/user/$$(id -u); b=/usr/local/opencli/opencli-fsagent; [ -x $$b ] && $$b --version >/dev/null 2>&1 && exec $$b start "$$1"; exec setpriv --inh-caps=-all --ambient-caps=-all /usr/bin/podman unshare /usr/local/opencli/opencli fs-agent "$$1"' sh %i
 # it quits by itself after 10 idle minutes, the socket starts it again
 Restart=on-failure
 RestartSec=2
-# no Protect*, Private* or NoNewPrivileges: podman unshare needs newuidmap and the account's own mounts
+# no Protect*, Private* or NoNewPrivileges: podman unshare needs newuidmap, and both ways need the account's own mounts
 SystemCallFilter=~@reboot @swap @module @raw-io @obsolete
 SystemCallErrorNumber=EPERM
 SystemCallArchitectures=native

@@ -8,6 +8,7 @@ mkdir -p "$STATE"
 STEP_PCT=${STEP_PCT:-5}
 MAX_PSI=${MAX_PSI:-0.10}
 MIN_ANON_MB=${MIN_ANON_MB:-32}
+SWAPPINESS=
 
 for cg in /sys/fs/cgroup/user.slice/user-*.slice; do
     [ -f "$cg/memory.reclaim" ] || continue
@@ -15,6 +16,11 @@ for cg in /sys/fs/cgroup/user.slice/user-*.slice; do
     [ "$(cat "$cg/memory.zswap.writeback" 2>/dev/null)" = 0 ] || continue
     [ "$(cat "$cg/memory.swap.max")" != 0 ] || continue
     id=${cg##*/user-}; id=${id%.slice}
+    # max takes anon only, older kernels (6.12) refuse it and with 200 they take file cache first
+    if [ -z "$SWAPPINESS" ]; then
+        SWAPPINESS=200
+        echo "0 swappiness=max" 2>/dev/null > "$cg/memory.reclaim" && SWAPPINESS=max
+    fi
 
     read -r _ _ _ avg300 _ < "$cg/memory.pressure"
     avg300=${avg300#avg300=}
@@ -34,8 +40,8 @@ for cg in /sys/fs/cgroup/user.slice/user-*.slice; do
     if awk -v p="$avg300" -v m="$MAX_PSI" 'BEGIN{exit !(p <= m)}' && (( anon_mb > MIN_ANON_MB )) && (( last_mb == 0 || back_mb * 2 < last_mb )); then
         amount=$(( anon_mb * STEP_PCT / 100 ))
         (( amount < 4 )) && amount=4
-        # swappiness=200 asks for anon only, file cache is left to the kernel, and a short reclaim just fails quietly
-        echo "${amount}M swappiness=200" > "$cg/memory.reclaim" 2>/dev/null
+        # a short reclaim just fails quietly
+        echo "${amount}M swappiness=$SWAPPINESS" > "$cg/memory.reclaim" 2>/dev/null
     fi
     echo "$refault $amount" > "$STATE/$id"
 done

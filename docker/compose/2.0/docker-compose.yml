@@ -278,6 +278,8 @@ services:
     restart: unless-stopped
     environment:
       DOCKER_HOST: tcp://docker-proxy:2375
+      # ofelia frees unused memory at 16 MB already, not a hard limit
+      GOMEMLIMIT: "${CRON_GOMEMLIMIT:-16MiB}"
     command: daemon --config=/crons.ini
     depends_on:
       docker-proxy:
@@ -483,7 +485,9 @@ services:
       discovery.type: single-node
       xpack.security.enabled: "false"
     # heap starts small and grows to half of the container's RAM when needed, periodic GC hands idle heap back to the system
-    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=1073741824;; esac; export ES_JAVA_OPTS=\"-Xms64m -Xmx$$((M / 2 / 1048576))m -XX:G1PeriodicGCInterval=30000\"; exec /usr/local/bin/docker-entrypoint.sh eswrapper"]
+    # the image is shared by all accounts and its files belong to nobody here, so root takes over the volumes and the service runs as 1000
+    user: "0:0"
+    command: ["sh", "-c", "for d in data config logs; do [ \"$$(stat -c %u $$d)\" = 1000 ] || chown -R 1000:0 $$d; done; M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=1073741824;; esac; export ES_JAVA_OPTS=\"-Xms64m -Xmx$$((M / 2 / 1048576))m -XX:G1PeriodicGCInterval=30000\"; exec chroot --userspec=1000:0 --skip-chdir / /usr/local/bin/docker-entrypoint.sh eswrapper"]
     volumes:
       - es_data:/usr/share/elasticsearch/data
       - es_config:/usr/share/elasticsearch/config
@@ -524,7 +528,9 @@ services:
       OPENSEARCH_INITIAL_ADMIN_PASSWORD: "${OPENSEARCH_INITIAL_ADMIN_PASSWORD:-iIybFJOgznCYmpOO}"
       DISABLE_INSTALL_DEMO_CONFIG: "true"
     # heap starts small and grows to half of the container's RAM when needed, periodic GC hands idle heap back to the system
-    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=1073741824;; esac; export OPENSEARCH_JAVA_OPTS=\"-Xms64m -Xmx$$((M / 2 / 1048576))m -XX:G1PeriodicGCInterval=30000\"; exec ./opensearch-docker-entrypoint.sh opensearch"]
+    # the image is shared by all accounts and its files belong to nobody here, so root takes over the volumes and the service runs as 1000
+    user: "0:0"
+    command: ["sh", "-c", "for d in data config logs; do [ \"$$(stat -c %u $$d)\" = 1000 ] || chown -R 1000:1000 $$d; done; M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=1073741824;; esac; export OPENSEARCH_JAVA_OPTS=\"-Xms64m -Xmx$$((M / 2 / 1048576))m -XX:G1PeriodicGCInterval=30000\"; exec chroot --userspec=1000:1000 --skip-chdir / ./opensearch-docker-entrypoint.sh opensearch"]
     volumes:
       - opensearch_data:/usr/share/opensearch/data
       - opensearch_config:/usr/share/opensearch/config
@@ -995,7 +1001,8 @@ services:
     networks:
       - db
     healthcheck:
-      test: ['CMD-SHELL', 'mongosh --quiet --norc --eval "db.adminCommand({ping: 1}).ok" | grep -q 1']
+      # mongosh needs 100 MB and seconds of CPU for every check, mongod answers a plain HTTP request by itself
+      test: ['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && echo GET / HTTP/1.0 >&3 && echo >&3 && timeout 3 grep -q MongoDB <&3"']
       interval: 120s
       timeout: 5s
       retries: 5
