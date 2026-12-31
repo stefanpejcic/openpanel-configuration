@@ -1001,8 +1001,8 @@ services:
     networks:
       - db
     healthcheck:
-      # mongosh needs 100 MB and seconds of CPU for every check, mongod answers a plain HTTP request by itself
-      test: ['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && echo GET / HTTP/1.0 >&3 && echo >&3 && timeout 3 grep -q MongoDB <&3"']
+      # mongosh needs 100 MB and seconds of CPU for every check, this is the ping command as bytes, it needs no login
+      test: ['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && printf ''\63\0\0\0\1\0\0\0\0\0\0\0\335\7\0\0\0\0\0\0\0\36\0\0\0\20ping\0\1\0\0\0\2\44db\0\6\0\0\0admin\0\0'' >&3 && timeout 3 head -c 38 <&3 | grep -q ok"']
       interval: 120s
       timeout: 5s
       retries: 5
