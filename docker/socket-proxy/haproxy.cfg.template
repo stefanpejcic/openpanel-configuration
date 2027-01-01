@@ -1,5 +1,5 @@
 # docker-socket-proxy v0.6.0 template plus OpenPanel deny rules, mounted over the image's own copy
-# only cron (job-exec) and backup talk to this proxy, they list, inspect, start, stop and exec
+# only backup talks to this proxy, and the cron container of accounts that still have one, they list, inspect, start, stop and exec
 # nothing may create containers, change them or copy files in or out, that would allow any bind mount
 
 global

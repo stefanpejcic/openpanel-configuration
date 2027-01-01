@@ -267,34 +267,6 @@ services:
     networks:
       - socket-proxy
 
-  cron:
-    image: mcuadros/ofelia:latest
-    container_name: cron
-    security_opt:
-      - no-new-privileges:true
-    healthcheck:
-      disable: true
-    hostname: cron
-    restart: unless-stopped
-    environment:
-      DOCKER_HOST: tcp://docker-proxy:2375
-      # ofelia frees unused memory at 16 MB already, not a hard limit
-      GOMEMLIMIT: "${CRON_GOMEMLIMIT:-16MiB}"
-    command: daemon --config=/crons.ini
-    depends_on:
-      docker-proxy:
-        condition: service_started
-    volumes:
-      - /home/${CONTEXT}/crons.ini:/crons.ini:ro
-    deploy:
-      resources:
-        limits:
-          cpus: "${CRON_CPU:-0.5}"
-          memory: "${CRON_RAM:-0.5G}"
-          pids: "${CRON_PIDS:-100}"  
-    networks:
-      - socket-proxy
-          
   mysql:
     image: mysql:${MYSQL_VERSION:-latest}
     container_name: mysql
@@ -1072,7 +1044,7 @@ networks:
     driver: bridge
     internal: true   # no internet access
     labels:
-      description: "Used by cron and backup containers to access docker socket securely."
+      description: "Used by the backup container to access docker socket securely."
       purpose: "internal"
 
 volumes:
