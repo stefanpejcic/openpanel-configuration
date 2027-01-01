@@ -397,8 +397,9 @@ services:
     environment:
       # gives memory of dropped keys back to the system right away, without it a full cache keeps growing past maxmemory
       JE_MALLOC_CONF: "dirty_decay_ms:1000,muzzy_decay_ms:0"
+    # hz 2: an idle cache wakes up 2 and not 10 times a second, about 80% less CPU, requests are answered as fast as before
     # the cache gets 60% of the container's RAM on every start and drops the least used keys when it's full, the rest is for buffers and fragmentation
-    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec docker-entrypoint.sh redis-server --bind 0.0.0.0 --port 6379 --save '' --maxmemory $$((M / 10 * 6)) --maxmemory-policy allkeys-lru"]
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec docker-entrypoint.sh redis-server --hz 2 --bind 0.0.0.0 --port 6379 --save '' --maxmemory $$((M / 10 * 6)) --maxmemory-policy allkeys-lru"]
     volumes:
       - ./sockets/redis:/var/run/redis
     deploy:
@@ -428,7 +429,7 @@ services:
       # gives memory of dropped keys back to the system right away, without it a full cache keeps growing past maxmemory
       JE_MALLOC_CONF: "dirty_decay_ms:1000,muzzy_decay_ms:0"
     # same as redis: 60% of the container's RAM, no snapshots since the data isn't on a volume
-    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec docker-entrypoint.sh valkey-server --bind 0.0.0.0 --port 6379 --save '' --maxmemory $$((M / 10 * 6)) --maxmemory-policy allkeys-lru"]
+    command: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=536870912;; esac; exec docker-entrypoint.sh valkey-server --hz 2 --bind 0.0.0.0 --port 6379 --save '' --maxmemory $$((M / 10 * 6)) --maxmemory-policy allkeys-lru"]
     volumes:
       - ./sockets/valkey:/var/run/valkey
     deploy:
