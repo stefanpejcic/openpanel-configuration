@@ -1,4 +1,4 @@
-# FTP module for [OpenPanel](https://openpanel.com)
+# FTP module for [OpenPanel](https://openpanel.co)
 
 Small and flexible docker image with vsftpd server + OpenPanel module to allow users to manage ftp sub-users.
 
