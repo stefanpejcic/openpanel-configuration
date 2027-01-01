@@ -4,16 +4,24 @@ on:
   push:
     paths:
       - docker/compose/2.0/docker-compose.yml
+      - docker/compose/2.0/.env
       - docker/compose/docker-compose.yml
       - .github/workflows/validate_compose_yaml.yml
   workflow_dispatch:
 
+# podman-compose from the Ubuntu repository, the same as on servers: docker compose refuses things that work there (ports as a plain string)
 jobs:
-  validate_1_0:
-    runs-on: ubuntu-latest
+  validate_users:
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install podman-compose
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq podman podman-compose
+          podman-compose --version
 
       - name: Ensure backup.env exists
         run: |
@@ -21,20 +29,25 @@ jobs:
 
       - name: Validate docker-compose for users
         run: |
-          docker compose -f docker/compose/2.0/docker-compose.yml config
+          podman-compose -f docker/compose/2.0/docker-compose.yml config
+
+      - name: Validate with remote access to databases turned on
+        run: |
+          sed -i -E 's/^(MYSQL|POSTGRES)_PUBLISH=.*/\1_PUBLISH="${\1_PORT}"/' docker/compose/2.0/.env
+          podman-compose -f docker/compose/2.0/docker-compose.yml config
 
   validate_root:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
 
-      # OpenAdmin writes it on servers when the module is turned on; podman-compose doesn't need it before that, docker does
-      - name: Create placeholder gavran.env
+      - name: Install podman-compose
         run: |
-          sudo mkdir -p /etc/openpanel/gavran
-          sudo touch /etc/openpanel/gavran/gavran.env
+          sudo apt-get update -q
+          sudo apt-get install -yq podman podman-compose
+          podman-compose --version
 
       - name: Validate docker-compose (root)
         run: |
-          docker compose -f docker/compose/docker-compose.yml config
+          podman-compose -f docker/compose/docker-compose.yml config
