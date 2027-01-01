@@ -769,7 +769,7 @@ applications:
     category: Email
     logo: https://cdn.jsdelivr.net/gh/stefanpejcic/Golub/assets/golub-mark.svg
     docs: https://github.com/stefanpejcic/Golub#configuration
-    image: ghcr.io/stefanpejcic/golub:0.5.0
+    image: ghcr.io/stefanpejcic/golub:0.5.1
     service: golub
     cpu: "0.5"
     ram: "256M"

@@ -255,6 +255,8 @@ services:
     env_file: /etc/openpanel/gavran/gavran.env
     volumes:
       - /home:/home:ro
+      # the name and logo from Settings > OpenPanel > Branding
+      - /etc/openpanel/openpanel/brand-apps:/brand:ro
     networks:
       openpanel_network:
         ipv4_address: 172.20.0.10
