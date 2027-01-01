@@ -602,7 +602,7 @@
   {
     "name": "malware_scan",
     "title": "ClamAV (Malware Scanner)",
-    "description": "If enabled, ClamAV service is started and users can scan run scans.",
+    "description": "If enabled, users can scan their files for malware. ClamAV starts when a scan needs it and stops 10 minutes after the last one.",
     "link": "/malware-scanner",
     "type": "enterprise",
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#clamav"

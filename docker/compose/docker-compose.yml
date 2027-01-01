@@ -29,7 +29,7 @@ services:
           memory: "${MYSQL_RAM:-0.5G}"
           pids: 200
 
-  # DEPRECATED Malware Scanner used from user panel 
+  # Malware Scanner used from user panel, opencli starts it for a scan and stops it when idle (CLAMAV_IDLE_STOP)
   clamav:
     image: clamav/clamav:${CLAMAV_VERSION}
     container_name: clamav

@@ -306,8 +306,8 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
     # the buffer pool gets half of the container's RAM on every start, only what the data needs is really used, a value in custom.cnf wins since it's read later
     entrypoint: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=268435456;; esac; printf '[mysqld]\\ninnodb_buffer_pool_size = %sM\\n' $$((M / 2 / 1048576)) | tee /etc/mysql/conf.d/00-size.cnf /etc/my.cnf.d/00-size.cnf >/dev/null; exec $$(command -v docker-entrypoint.sh || echo /docker-entrypoint.sh) \"$${@:-mysqld}\"", "sh"]
-    ports:
-      - "${MYSQL_PORT}"     
+    # a plain string on purpose: empty means no published port, a list with an empty item breaks podman-compose
+    ports: "${MYSQL_PUBLISH:-}"
     volumes:
       - mysql_data:/var/lib/mysql
       - mysql_dumps:/tmp/dumps/
@@ -349,8 +349,8 @@ services:
       LD_PRELOAD: /usr/lib/x86_64-linux-gnu/libjemalloc.so.2
     # the buffer pool gets half of the container's RAM on every start, only what the data needs is really used, a value in custom.cnf wins since it's read later
     entrypoint: ["sh", "-c", "M=$$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$$M\" in ''|*[!0-9]*) M=268435456;; esac; printf '[mysqld]\\ninnodb_buffer_pool_size = %sM\\n' $$((M / 2 / 1048576)) > /etc/mysql/conf.d/00-size.cnf; exec $$(command -v docker-entrypoint.sh || echo /docker-entrypoint.sh) \"$${@:-mariadbd}\"", "sh"]
-    ports:
-      - "${MYSQL_PORT}"
+    # a plain string on purpose: empty means no published port, a list with an empty item breaks podman-compose
+    ports: "${MYSQL_PUBLISH:-}"
     volumes:
       - mysql_data:/var/lib/mysql
       - mysql_dumps:/tmp/dumps/
@@ -391,8 +391,8 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
-    ports:
-      - "${POSTGRES_PORT}"
+    # a plain string on purpose: empty means no published port, a list with an empty item breaks podman-compose
+    ports: "${POSTGRES_PUBLISH:-}"
     volumes:
       - pg_data:/var/lib/postgresql/data
       - pg_dumps:/tmp/dumps/

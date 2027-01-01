@@ -25,7 +25,7 @@
 themes:
   - folder: bootstrap
     name: Bootstrap
-    description: The default OpenPanel theme, the same templates that are built into the panel. Start here to build your own, copy it and change what you need.
+    description: Classic look of OpenPanel, made from the panel's own templates. Start here to build your own theme, copy it and change what you need.
     author: OpenPanel
     author_uri: https://openpanel.com
     version: 2.0.37
@@ -71,3 +71,14 @@ themes:
     screenshot: https://raw.githubusercontent.com/stefanpejcic/minimal-openpanel-theme/main/screenshot.png
     demo: https://demo.openpanel.com:2083/login?theme=minimal
     download: https://github.com/stefanpejcic/minimal-openpanel-theme/archive/refs/heads/main.tar.gz
+  - folder: graphite
+    name: Graphite
+    description: Dark frame around a calm page, a header with a drawing on every page, a dashboard that says what needs attention, one green accent, light and dark. Needs OpenPanel 2.2.0.
+    author: Stefan Pejcic
+    author_uri: https://pejcic.rs
+    version: 1.0.0
+    license: OpenPanel EULA
+    license_uri: https://github.com/stefanpejcic/OpenPanel/blob/main/LICENSE
+    uri: https://github.com/stefanpejcic/graphite-openpanel-theme
+    screenshot: https://raw.githubusercontent.com/stefanpejcic/graphite-openpanel-theme/main/screenshot.png
+    download: https://github.com/stefanpejcic/graphite-openpanel-theme/archive/refs/heads/main.tar.gz
