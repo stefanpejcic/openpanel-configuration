@@ -303,9 +303,9 @@ services:
       - db
     healthcheck:
       test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 --silent']
-      interval: 120s
+      interval: 300s
       timeout: 3s
-      retries: 5
+      retries: 2
       start_period: 10s
 
   mariadb:
@@ -344,9 +344,9 @@ services:
       - db
     healthcheck:
       test: ['CMD-SHELL', 'mariadb-admin ping -h 127.0.0.1 --silent']
-      interval: 120s
+      interval: 300s
       timeout: 3s
-      retries: 5
+      retries: 2
       start_period: 10s
 
   postgres:
@@ -382,9 +382,9 @@ services:
       - db
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres}']
-      interval: 120s
+      interval: 300s
       timeout: 5s
-      retries: 10
+      retries: 2
        
   redis:
     image: redis:${REDIS_VERSION:-8.6.9-alpine}
@@ -410,8 +410,8 @@ services:
           pids: "${REDIS_PIDS:-100}"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 120s
-      retries: 3
+      interval: 300s
+      retries: 2
       start_period: 5s
       timeout: 5s
     networks:
@@ -440,8 +440,8 @@ services:
           pids: "${VALKEY_PIDS:-100}"
     healthcheck:
       test: ["CMD", "valkey-cli", "ping"]
-      interval: 120s
-      retries: 3
+      interval: 300s
+      retries: 2
       start_period: 5s
       timeout: 5s
     networks:
@@ -480,10 +480,10 @@ services:
           pids: "${ELASTICSEARCH_PIDS:-100}"
     healthcheck:
       test: ["CMD-SHELL", "curl --silent --fail localhost:9200/_cluster/health || exit 1"]
-      interval: 60s
+      interval: 300s
       timeout: 10s
       start_period: 5s
-      retries: 3
+      retries: 2
     networks:
       - www
 
@@ -516,10 +516,10 @@ services:
           pids: "${OPENSEARCH_PIDS:-100}"
     healthcheck:
       test: ["CMD-SHELL", "curl --silent --fail localhost:9200/_cluster/health || exit 1"]
-      interval: 60s
+      interval: 300s
       timeout: 10s
       start_period: 5s
-      retries: 3
+      retries: 2
     networks:
       - www
   
@@ -543,8 +543,8 @@ services:
           pids: "${MEMCACHED_PIDS:-100}"
     healthcheck:
       test: ["CMD-SHELL", "echo stats | nc -w1 127.0.0.1 11211 | grep -q STAT"]
-      interval: 120s
-      retries: 3
+      interval: 300s
+      retries: 2
       start_period: 5s
       timeout: 5s
     networks:
@@ -976,9 +976,9 @@ services:
     healthcheck:
       # mongosh needs 100 MB and seconds of CPU for every check, this is the ping command as bytes, it needs no login
       test: ['CMD-SHELL', 'bash -c "exec 3<>/dev/tcp/127.0.0.1/27017 && printf ''\63\0\0\0\1\0\0\0\0\0\0\0\335\7\0\0\0\0\0\0\0\36\0\0\0\20ping\0\1\0\0\0\2\44db\0\6\0\0\0admin\0\0'' >&3 && timeout 3 head -c 38 <&3 | grep -q ok"']
-      interval: 120s
+      interval: 300s
       timeout: 5s
-      retries: 5
+      retries: 2
       start_period: 20s
 
 
