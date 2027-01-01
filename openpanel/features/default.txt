@@ -27,6 +27,7 @@ gavran
 pgadmin
 crons
 backups
+backups_v2
 wordpress
 website_builder
 autoinstaller

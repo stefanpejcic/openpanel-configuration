@@ -344,6 +344,14 @@
     "help_link": "https://openpanel.com/docs/admin/settings/modules/#backups"
   },
   {
+    "name": "backups_v2",
+    "title": "Account Backups",
+    "description": "If enabled, users can look inside, restore and download the backups the server makes of their account.",
+    "link": "/backups-v2",
+    "type": "enterprise",
+    "help_link": "https://openpanel.com/docs/admin/settings/modules/#account-backups"
+  },
+  {
     "name": "backup_wizard",
     "title": "Backup Wizard",
     "description": "If enabled, users can generate and download a full account backup.",
